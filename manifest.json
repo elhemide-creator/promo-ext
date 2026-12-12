@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "name": "Promo Oxuyucu",
+  "version": "1.6",
+  "description": "CRM-də müştəri üçün promo-kod, comment, mesaj şablonlarını, ID qeydlərini və gündəlik performansı hazırlayır.",
+  "minimum_chrome_version": "114",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "storage",
+    "unlimitedStorage",
+    "sidePanel",
+    "alarms",
+    "notifications",
+    "clipboardRead",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "commands": {
+    "auto-copy": {
+      "suggested_key": {
+        "default": "Alt+C"
+      },
+      "description": "Avtomatik Kopyala"
+    },
+    "auto-paste": {
+      "suggested_key": {
+        "default": "Alt+V"
+      },
+      "description": "Avtomatik Paste və Sil"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://pin-up.talkwus.com/*"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "index.html",
+        "index.js",
+        "cat.gif",
+        "icons/*.png"
+      ],
+      "matches": [
+        "https://pin-up.talkwus.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_title": "Promo Oxuyucu",
+    "default_popup": "index.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  }
+}
