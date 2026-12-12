@@ -2596,9 +2596,10 @@ async function promonuGetir() {
 // ============================================================
 let cachedWhatsNewText = "";
 
-async function fetchWhatsNewA2(forceRefresh = false) {
-  if (forceRefresh) delete csvCache[WHATSNEW_CSV_URL];
-  const csv = await fetchCsv(WHATSNEW_CSV_URL);
+async function fetchWhatsNewA2() {
+  const freshUrl = `${WHATSNEW_CSV_URL}&_t=${Date.now()}`;
+  const csv = await fetchCsv(freshUrl);
+  delete csvCache[freshUrl];
   const matrix = parseCsvMatrix(csv);
   const a2 = (matrix && matrix[1] && matrix[1][0] !== undefined) ? String(matrix[1][0]).trim() : "";
   cachedWhatsNewText = a2;
@@ -2609,7 +2610,7 @@ async function checkWhatsNewBadge() {
   const btn = document.getElementById("btn-open-whatsnew");
   if (!btn) return;
   try {
-    const text = await fetchWhatsNewA2(false);
+    const text = await fetchWhatsNewA2();
     if (!text) { btn.classList.remove("has-new"); return; }
     chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
       if (!chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== text)) {
@@ -2620,6 +2621,8 @@ async function checkWhatsNewBadge() {
     });
   } catch (e) {}
 }
+
+setInterval(checkWhatsNewBadge, 180000);
 
 async function openWhatsNewUI(forceRefresh = false) {
   const btn = document.getElementById("btn-open-whatsnew");
