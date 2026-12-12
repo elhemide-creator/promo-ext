@@ -9,7 +9,7 @@
   const THEME_FAB = {
     light:   { bg: "#101217", border: "#d4a84f", glow: "rgba(212,168,79,.45)" },
     dark:    { bg: "#05080b", border: "#2dd4bf", glow: "rgba(45,212,191,.45)" },
-    newyear: { bg: "#070d17", border: "#f59e0b", glow: "rgba(239,68,68,.5)" }
+    newyear: { bg: "#08121f", border: "#fbbf24", glow: "rgba(239,68,68,.55)" }
   };
 
   let lastSelectedText = "";
@@ -237,6 +237,41 @@
     return true;
   }
 
+  function writeLeadPortrait(lineText) {
+    const ta =
+      document.querySelector('textarea[data-testid="lead_portrait_card_content"]') ||
+      document.querySelector('textarea#portrait[formcontrolname="portrait"]') ||
+      document.querySelector('textarea#portrait');
+    if (!ta) return false;
+
+    const existing = ta.value || "";
+    const newVal = existing.length > 0 ? `${lineText}\n${existing}` : `${lineText}\n`;
+
+    ta.focus();
+    setNativeValue(ta, newVal);
+    ta.setSelectionRange(0, 0);
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    ta.dispatchEvent(new Event("change", { bubbles: true }));
+
+    setTimeout(() => {
+      const container = ta.closest("ktd-grid-item, form, .panel-page-block, .mat-mdc-card") || ta.parentElement?.parentElement || document;
+      const btns = Array.from(container.querySelectorAll("button"));
+      let saveBtn = btns.find((b) => {
+        const lbl = b.querySelector(".mdc-button__label");
+        return (lbl ? lbl.textContent : b.textContent).trim().toLowerCase() === "save";
+      });
+      if (!saveBtn) {
+        saveBtn = Array.from(document.querySelectorAll("button.mat-mdc-unelevated-button, button[mat-flat-button]")).find((b) => {
+          const lbl = b.querySelector(".mdc-button__label");
+          return (lbl ? lbl.textContent : b.textContent).trim().toLowerCase() === "save";
+        });
+      }
+      if (saveBtn && !saveBtn.disabled) saveBtn.click();
+    }, 120);
+
+    return true;
+  }
+
   function waitFor(fn, timeout = 2500, interval = 60) {
     return new Promise((resolve) => {
       const start = Date.now();
@@ -407,6 +442,9 @@
         break;
       case "WRITE_CRM_COMMENT":
         reply({ type: "WRITE_CRM_COMMENT_RESULT", ok: writeCrmComment(String(d.text ?? "")) });
+        break;
+      case "WRITE_LEAD_PORTRAIT":
+        reply({ type: "WRITE_LEAD_PORTRAIT_RESULT", ok: writeLeadPortrait(String(d.text ?? "")) });
         break;
       case "SEND_CRM_MESSAGE":
         sendCrmMessage(String(d.channel ?? ""), String(d.text ?? "")).then((ok) => {
