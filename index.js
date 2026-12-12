@@ -1,34 +1,20 @@
-const APP_VERSION = "2.6";
-const CHANGELOG_ITEMS = [
-  {
-    version: "2.6",
-    date: "12.12.2026",
-    changes: [
-      "📅 Yeni 'Qrafik' bölməsi əlavə edildi (5 Team üzrə bölgü, tarix seçimi və aylıq analiz).",
-      "🎄 3 əsas canlı tema saxlanıldı: Qrafit Elektron, Dərin Qara Elektron və Yeni İl.",
-      "📋 Qeydlər bölməsində Paste və Start artıq birbaşa CRM axtarış xanasına yazır.",
-      "🔗 Ayarlar bölməsində Şablon Linkləri və Alternativ Link xanası aktivləşdirildi.",
-      "🆕 Yeniliklər (NEW) bölməsi əlavə edildi."
-    ]
-  }
-];
-
+const WHATSNEW_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1979995188&single=true&output=csv";
 const KEY_SERVER_URL = "https://script.google.com/a/macros/talkwus.com/s/AKfycbxiWbmtxfABWQMPmvxzPNvz6taCMxgOk8bGHb3B5eoZ15fJAO7EwNnxkOIqh173PTwm/exec";
 const noAnswer2ksLink = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1499584795&single=true&output=csv";
 const SCHEDULE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1647272262&single=true&output=csv";
 
 const dict = {
   az: {
-    welcome: "Xoş gəldiniz! 👋", enter_name: "Şablonlarda istifadə olunması üçün zəhmət olmasa adınızı qeyd edin:", save: "Yadda Saxla", settings_title: "Tənzimləmələr", language: "Dil / Language:", theme: "Mövzu / Theme:", manager_name: "Menecer Adınız:", change_section: "Dəyişmək istədiyiniz Kateqoriya:", bonus_percent: "Bonus Faizi (%):", wager: "Wager (x):", max_amount: "Maks Məbləğ:", fs_active: "FS Aktiv", min_turnover: "Min Çevirmə (AZN):", cashout: "Cashout (x):", duration: "Müddət:", close: "Bağla", license: "License / ID:", client: "Müştəri:", side_panel: "👉 Yan Panel", back: "⬅ Geri", reset: "🔄 Başla", step1_title: "Mərhələ 1: Seçim edin", step_obj_title: "Etirazı Seçin", skip_obj: "✖ Etirazsız davam et", create_tmpl: "+ Öz şablonunu yarat", type_obj: "Etirazınızı yazın:", save_continue: "Yadda saxla və Davam et ➔", clear_tmpl: "Yaratdığım şablonları sil", step2_title: "Bölmə seçin", casino: "Kazino", sport: "İdman", nolik_title: "Nolik: Müddət seçin", "7days": "7-14 gün", "14days": "14+ gün", select_game: "Oyun Seçin", wait: "⏳ Gözləyin...", success: "Uğurlu Nəticə", not_found: "❌ Uyğun rəqəm tapılmadı.", copy_comment: "📋 Commenti Kopyala", alert_name: "Ad və Soyadı daxil edin!", confirm_clear: "Əminsiniz? (Yenidən basın)", def_obj1: "Pulum yoxdur", def_obj2: "Vaxtım olmur", def_obj3: "İstəmirəm. Maraqlı deyil", def_obj4: "Uduş olmur", def_obj5: "Hər şey qaydasındadır", def_obj6: "Depozitlə bağlı çətinlik olur", def_obj7: "Çıxarışla bağlı çətinlik olur", def_obj8: "Oynamağı tərgitmişəm", def_obj9: "Başqa saytda oynayıram", def_obj10: "Sayta girişdə problem olur", def_obj11: "Wager (çevirmə) şərti ağırdır", def_obj12: "Bonus lazım deyil, öz pulumla oynayıram", def_obj13: "Gecikmə olur / Sayt donur", def_obj14: "Hesabım bloklanıb / Verifikasiya problemi", def_obj15: "Spam/SIP", def_obj16: "Maaşımı gözləyirəm", def_obj17: "Son vaxtlar çox uduzmuşam", def_obj18: "Oyunlar vermir / RTP zəifdir", def_obj19: "Freebet / FS daha maraqlıdır", def_obj20: "Müştəri xidmətlərindən narazıyam", no_obj: "Səbəb qeyd edilməyib", last_dep: "Son Depozit:", last_bet: "Son Mərc:", days: "gün", hours: "saat", ago: "əvvəl", not_found_val: "Tapılmadı", nolik_fs: "🎁 Nolikdir, FS / 120% təqdim edə bilərsən!", nolik_110: "🔥 Nolikdir, 110% / 175% təqdim edə bilərsən!"
+    welcome: "Xoş gəldiniz! 👋", enter_name: "Şablonlarda istifadə olunması üçün zəhmət olmasa adınızı qeyd edin:", save: "Yadda Saxla", settings_title: "Tənzimləmələr", language: "Dil / Language:", theme: "Mövzu / Theme:", manager_name: "Menecer Adınız:", change_section: "Dəyişmək istədiyiniz Kateqoriya:", bonus_percent: "Bonus Faizi (%):", wager: "Wager (x):", max_amount: "Maks Məbləğ:", fs_active: "FS Aktiv", min_turnover: "Min Çevirmə (AZN):", cashout: "Cashout (x):", duration: "Müddət:", close: "Bağla", license: "License / ID:", client: "Müştəri:", side_panel: "◨ Yan Panel", back: "⬅ Geri", reset: "🔄 Başla", step1_title: "Mərhələ 1: Seçim edin", step_obj_title: "Etirazı Seçin", skip_obj: "✖ Etirazsız davam et", create_tmpl: "+ Öz şablonunu yarat", type_obj: "Etirazınızı yazın:", save_continue: "Yadda saxla və Davam et ➔", clear_tmpl: "Yaratdığım şablonları sil", step2_title: "Bölmə seçin", casino: "Kazino", sport: "İdman", nolik_title: "Nolik: Müddət seçin", "7days": "7-14 gün", "14days": "14+ gün", select_game: "Oyun Seçin", wait: "⏳ Gözləyin...", success: "Uğurlu Nəticə", not_found: "❌ Uyğun rəqəm tapılmadı.", copy_comment: "📋 Kopyala", alert_name: "Ad və Soyadı daxil edin!", confirm_clear: "Əminsiniz? (Yenidən basın)", def_obj1: "Pulum yoxdur", def_obj2: "Vaxtım olmur", def_obj3: "İstəmirəm. Maraqlı deyil", def_obj4: "Uduş olmur", def_obj5: "Hər şey qaydasındadır", def_obj6: "Depozitlə bağlı çətinlik olur", def_obj7: "Çıxarışla bağlı çətinlik olur", def_obj8: "Oynamağı tərgitmişəm", def_obj9: "Başqa saytda oynayıram", def_obj10: "Sayta girişdə problem olur", def_obj11: "Wager (çevirmə) şərti ağırdır", def_obj12: "Bonus lazım deyil, öz pulumla oynayıram", def_obj13: "Gecikmə olur / Sayt donur", def_obj14: "Hesabım bloklanıb / Verifikasiya problemi", def_obj15: "Spam/SIP", def_obj16: "Maaşımı gözləyirəm", def_obj17: "Son vaxtlar çox uduzmuşam", def_obj18: "Oyunlar vermir / RTP zəifdir", def_obj19: "Freebet / FS daha maraqlıdır", def_obj20: "Müştəri xidmətlərindən narazıyam", no_obj: "Səbəb qeyd edilməyib", last_dep: "Son Depozit:", last_bet: "Son Mərc:", days: "gün", hours: "saat", ago: "əvvəl", not_found_val: "Tapılmadı", nolik_fs: "🎁 Nolikdir, FS / 120% təqdim edə bilərsən!", nolik_110: "🔥 Nolikdir, 110% / 175% təqdim edə bilərsən!"
   },
   ru: {
-    welcome: "Добро пожаловать! 👋", enter_name: "Пожалуйста, введите свое имя для шаблонов:", save: "Сохранить", settings_title: "Настройки", language: "Язык / Language:", theme: "Тема / Theme:", manager_name: "Имя менеджера:", change_section: "Раздел для изменения:", bonus_percent: "Процент бонуса (%):", wager: "Вейджер (x):", max_amount: "Макс Сумма:", fs_active: "FS Активен", min_turnover: "Мин оборот (AZN):", cashout: "Кэшаут (x):", duration: "Срок:", close: "Закрыть", license: "Лицензия / ID:", client: "Клиент:", side_panel: "👉 Боковая панель", back: "⬅ Назад", reset: "🔄 Сброс", step1_title: "Шаг 1: Сделайте выбор", step_obj_title: "Выберите возражение", skip_obj: "✖ Продолжить без возражения", create_tmpl: "+ Создать свой шаблон", type_obj: "Напишите возражение:", save_continue: "Сохранить и Продолжить ➔", clear_tmpl: "Удалить мои шаблоны", step2_title: "Выберите раздел", casino: "Казино", sport: "Спорт", nolik_title: "Нолик: Выберите срок", "7days": "7-14 дней", "14days": "14+ дней", select_game: "Выберите игру", wait: "⏳ Ожидайте...", success: "Успешный результат", not_found: "❌ Подходящая цифра не найдена.", copy_comment: "📋 Скопировать Комментарий", alert_name: "Введите Имя и Фамилию!", confirm_clear: "Уверены? (Нажмите еще раз)", def_obj1: "Нет денег", def_obj2: "Нет времени", def_obj3: "Не интересно", def_obj4: "Нет выигрыша", def_obj5: "Всё в порядке", def_obj6: "Трудности с депозитом", def_obj7: "Трудности с выводом", def_obj8: "Бросил играть", def_obj9: "Играю на другом сайте", def_obj10: "Проблемы со входом", def_obj11: "Сложный вейджер", def_obj12: "Бонус не нужен", def_obj13: "Сайт тормозит", def_obj14: "Проблема с верификацией", def_obj15: "Spam/SIP", def_obj16: "Жду зарплату", def_obj17: "Много проиграл", def_obj18: "Слабая отдача", def_obj19: "Интересен фрибет / FS", def_obj20: "Недоволен поддержкой", no_obj: "Причина не указана", last_dep: "Посл. депозит:", last_bet: "Посл. ставка:", days: "дней", hours: "часов", ago: "назад", not_found_val: "Не найдено", nolik_fs: "🎁 Нолик, можно предложить FS / 120%!", nolik_110: "🔥 Нолик, можно предложить 110% / 175%!"
+    welcome: "Добро пожаловать! 👋", enter_name: "Пожалуйста, введите свое имя для шаблонов:", save: "Сохранить", settings_title: "Настройки", language: "Язык / Language:", theme: "Тема / Theme:", manager_name: "Имя менеджера:", change_section: "Раздел для изменения:", bonus_percent: "Процент бонуса (%):", wager: "Вейджер (x):", max_amount: "Макс Сумма:", fs_active: "FS Активен", min_turnover: "Мин оборот (AZN):", cashout: "Кэшаут (x):", duration: "Срок:", close: "Закрыть", license: "Лицензия / ID:", client: "Клиент:", side_panel: "◨ Боковая панель", back: "⬅ Назад", reset: "🔄 Сброс", step1_title: "Шаг 1: Сделайте выбор", step_obj_title: "Выберите возражение", skip_obj: "✖ Продолжить без возражения", create_tmpl: "+ Создать свой шаблон", type_obj: "Напишите возражение:", save_continue: "Сохранить и Продолжить ➔", clear_tmpl: "Удалить мои шаблоны", step2_title: "Выберите раздел", casino: "Казино", sport: "Спорт", nolik_title: "Нолик: Выберите срок", "7days": "7-14 дней", "14days": "14+ дней", select_game: "Выберите игру", wait: "⏳ Ожидайте...", success: "Успешный результат", not_found: "❌ Подходящая цифра не найдена.", copy_comment: "📋 Копировать", alert_name: "Введите Имя и Фамилию!", confirm_clear: "Уверены? (Нажмите еще раз)", def_obj1: "Нет денег", def_obj2: "Нет времени", def_obj3: "Не интересно", def_obj4: "Нет выигрыша", def_obj5: "Всё в порядке", def_obj6: "Трудности с депозитом", def_obj7: "Трудности с выводом", def_obj8: "Бросил играть", def_obj9: "Играю на другом сайте", def_obj10: "Проблемы со входом", def_obj11: "Сложный вейджер", def_obj12: "Бонус не нужен", def_obj13: "Сайт тормозит", def_obj14: "Проблема с верификацией", def_obj15: "Spam/SIP", def_obj16: "Жду зарплату", def_obj17: "Много проиграл", def_obj18: "Слабая отдача", def_obj19: "Интересен фрибет / FS", def_obj20: "Недоволен поддержкой", no_obj: "Причина не указана", last_dep: "Посл. депозит:", last_bet: "Посл. ставка:", days: "дней", hours: "часов", ago: "назад", not_found_val: "Не найдено", nolik_fs: "🎁 Нолик, можно предложить FS / 120%!", nolik_110: "🔥 Нолик, можно предложить 110% / 175%!"
   },
   tr: {
-    welcome: "Hoş geldiniz! 👋", enter_name: "Şablonlarda kullanılması için lütfen adınızı girin:", save: "Kaydet", settings_title: "Ayarlar", language: "Dil / Language:", theme: "Tema / Theme:", manager_name: "Yönetici Adınız:", change_section: "Değiştirilecek Bölüm:", bonus_percent: "Bonus Yüzdesi (%):", wager: "Çevrim (x):", max_amount: "Maks Tutar:", fs_active: "FS Aktif", min_turnover: "Min Çevrim (AZN):", cashout: "Nakit Çıkışı (x):", duration: "Süre:", close: "Kapat", license: "Lisans / ID:", client: "Müşteri:", side_panel: "👉 Yan Panel", back: "⬅ Geri", reset: "🔄 Sıfırla", step1_title: "Adım 1: Seçim yapın", step_obj_title: "İtirazı Seçin", skip_obj: "✖ İtirazsız devam et", create_tmpl: "+ Kendi şablonunu oluştur", type_obj: "İtirazınızı yazın:", save_continue: "Kaydet ve Devam et ➔", clear_tmpl: "Şablonlarımı sil", step2_title: "Bölüm seçin", casino: "Casino", sport: "Spor", nolik_title: "Nolik: Süre seçin", "7days": "7-14 gün", "14days": "14+ gün", select_game: "Oyun Seç", wait: "⏳ Bekleyin...", success: "Başarılı Sonuç", not_found: "❌ Uygun rakam bulunamadı.", copy_comment: "📋 Yorumu Kopyala", alert_name: "Lütfen Ad ve Soyad girin!", confirm_clear: "Emin misiniz? (Tekrar basın)", def_obj1: "Param yok", def_obj2: "Vaktim yok", def_obj3: "İlgilenmiyorum", def_obj4: "Kazanç yok", def_obj5: "Her şey yolunda", def_obj6: "Yatırımda sorun var", def_obj7: "Çekimde sorun var", def_obj8: "Oynamayı bıraktım", def_obj9: "Başka sitede oynuyorum", def_obj10: "Giriş sorunu var", def_obj11: "Çevrim şartı ağır", def_obj12: "Bonus istemiyorum", def_obj13: "Site donuyor", def_obj14: "Doğrulama sorunu", def_obj15: "Spam/SIP", def_obj16: "Maaş bekliyorum", def_obj17: "Çok kaybettim", def_obj18: "Oyunlar vermiyor", def_obj19: "Freebet / FS daha iyi", def_obj20: "Destekten memnun değilim", no_obj: "Sebep belirtilmedi", last_dep: "Son Para Yatırma:", last_bet: "Son Bahis:", days: "gün", hours: "saat", ago: "önce", not_found_val: "Bulunamadı", nolik_fs: "🎁 Nolik, FS / 120% sunabilirsiniz!", nolik_110: "🔥 Nolik, 110% / 175% sunabilirsiniz!"
+    welcome: "Hoş geldiniz! 👋", enter_name: "Şablonlarda kullanılması için lütfen adınızı girin:", save: "Kaydet", settings_title: "Ayarlar", language: "Dil / Language:", theme: "Tema / Theme:", manager_name: "Yönetici Adınız:", change_section: "Değiştirilecek Bölüm:", bonus_percent: "Bonus Yüzdesi (%):", wager: "Çevrim (x):", max_amount: "Maks Tutar:", fs_active: "FS Aktif", min_turnover: "Min Çevrim (AZN):", cashout: "Nakit Çıkışı (x):", duration: "Süre:", close: "Kapat", license: "Lisans / ID:", client: "Müşteri:", side_panel: "◨ Yan Panel", back: "⬅ Geri", reset: "🔄 Sıfırla", step1_title: "Adım 1: Seçim yapın", step_obj_title: "İtirazı Seçin", skip_obj: "✖ İtirazsız devam et", create_tmpl: "+ Kendi şablonunu oluştur", type_obj: "İtirazınızı yazın:", save_continue: "Kaydet ve Devam et ➔", clear_tmpl: "Şablonlarımı sil", step2_title: "Bölüm seçin", casino: "Casino", sport: "Spor", nolik_title: "Nolik: Süre seçin", "7days": "7-14 gün", "14days": "14+ gün", select_game: "Oyun Seç", wait: "⏳ Bekleyin...", success: "Başarılı Sonuç", not_found: "❌ Uygun rakam bulunamadı.", copy_comment: "📋 Kopyala", alert_name: "Lütfen Ad ve Soyad girin!", confirm_clear: "Emin misiniz? (Tekrar basın)", def_obj1: "Param yok", def_obj2: "Vaktim yok", def_obj3: "İlgilenmiyorum", def_obj4: "Kazanç yok", def_obj5: "Her şey yolunda", def_obj6: "Yatırımda sorun var", def_obj7: "Çekimde sorun var", def_obj8: "Oynamayı bıraktım", def_obj9: "Başka sitede oynuyorum", def_obj10: "Giriş sorunu var", def_obj11: "Çevrim şartı ağır", def_obj12: "Bonus istemiyorum", def_obj13: "Site donuyor", def_obj14: "Doğrulama sorunu", def_obj15: "Spam/SIP", def_obj16: "Maaş bekliyorum", def_obj17: "Çok kaybettim", def_obj18: "Oyunlar vermiyor", def_obj19: "Freebet / FS daha iyi", def_obj20: "Destekten memnun değilim", no_obj: "Sebep belirtilmedi", last_dep: "Son Para Yatırma:", last_bet: "Son Bahis:", days: "gün", hours: "saat", ago: "önce", not_found_val: "Bulunamadı", nolik_fs: "🎁 Nolik, FS / 120% sunabilirsiniz!", nolik_110: "🔥 Nolik, 110% / 175% sunabilirsiniz!"
   },
   en: {
-    welcome: "Welcome! 👋", enter_name: "Please enter your name for templates:", save: "Save", settings_title: "Settings", language: "Language:", theme: "Theme:", manager_name: "Manager Name:", change_section: "Target Section:", bonus_percent: "Bonus Percent (%):", wager: "Wager (x):", max_amount: "Max Amount:", fs_active: "FS Active", min_turnover: "Min Turnover (AZN):", cashout: "Cashout (x):", duration: "Duration:", close: "Close", license: "License / ID:", client: "Client:", side_panel: "👉 Side Panel", back: "⬅ Back", reset: "🔄 Reset", step1_title: "Step 1: Make a selection", step_obj_title: "Select Objection", skip_obj: "✖ Continue without objection", create_tmpl: "+ Create your template", type_obj: "Type objection:", save_continue: "Save & Continue ➔", clear_tmpl: "Clear my templates", step2_title: "Select section", casino: "Casino", sport: "Sport", nolik_title: "Nolik: Select duration", "7days": "7-14 days", "14days": "14+ days", select_game: "Select Game", wait: "⏳ Please wait...", success: "Success", not_found: "❌ No suitable number found.", copy_comment: "📋 Copy Comment", alert_name: "Enter First and Last Name!", confirm_clear: "Are you sure? (Press again)", def_obj1: "No money", def_obj2: "No time", def_obj3: "Not interested", def_obj4: "No winnings", def_obj5: "Everything is fine", def_obj6: "Deposit issues", def_obj7: "Withdrawal issues", def_obj8: "Quit playing", def_obj9: "Playing elsewhere", def_obj10: "Login issues", def_obj11: "High wager", def_obj12: "No bonus needed", def_obj13: "Site lagging", def_obj14: "Verification issue", def_obj15: "Spam/SIP", def_obj16: "Waiting for salary", def_obj17: "Lost too much", def_obj18: "Low RTP", def_obj19: "Prefer Freebet / FS", def_obj20: "Unhappy with support", no_obj: "No reason provided", last_dep: "Last Deposit:", last_bet: "Last Bet:", days: "days", hours: "hours", ago: "ago", not_found_val: "Not found", nolik_fs: "🎁 Nolik, you can offer FS / 120%!", nolik_110: "🔥 Nolik, you can offer 110% / 175%!"
+    welcome: "Welcome! 👋", enter_name: "Please enter your name for templates:", save: "Save", settings_title: "Settings", language: "Language:", theme: "Theme:", manager_name: "Manager Name:", change_section: "Target Section:", bonus_percent: "Bonus Percent (%):", wager: "Wager (x):", max_amount: "Max Amount:", fs_active: "FS Active", min_turnover: "Min Turnover (AZN):", cashout: "Cashout (x):", duration: "Duration:", close: "Close", license: "License / ID:", client: "Client:", side_panel: "◨ Side Panel", back: "⬅ Back", reset: "🔄 Reset", step1_title: "Step 1: Make a selection", step_obj_title: "Select Objection", skip_obj: "✖ Continue without objection", create_tmpl: "+ Create your template", type_obj: "Type objection:", save_continue: "Save & Continue ➔", clear_tmpl: "Clear my templates", step2_title: "Select section", casino: "Casino", sport: "Sport", nolik_title: "Nolik: Select duration", "7days": "7-14 days", "14days": "14+ days", select_game: "Select Game", wait: "⏳ Please wait...", success: "Success", not_found: "❌ No suitable number found.", copy_comment: "📋 Copy", alert_name: "Enter First and Last Name!", confirm_clear: "Are you sure? (Press again)", def_obj1: "No money", def_obj2: "No time", def_obj3: "Not interested", def_obj4: "No winnings", def_obj5: "Everything is fine", def_obj6: "Deposit issues", def_obj7: "Withdrawal issues", def_obj8: "Quit playing", def_obj9: "Playing elsewhere", def_obj10: "Login issues", def_obj11: "High wager", def_obj12: "No bonus needed", def_obj13: "Site lagging", def_obj14: "Verification issue", def_obj15: "Spam/SIP", def_obj16: "Waiting for salary", def_obj17: "Lost too much", def_obj18: "Low RTP", def_obj19: "Prefer Freebet / FS", def_obj20: "Unhappy with support", no_obj: "No reason provided", last_dep: "Last Deposit:", last_bet: "Last Bet:", days: "days", hours: "hours", ago: "ago", not_found_val: "Not found", nolik_fs: "🎁 Nolik, you can offer FS / 120%!", nolik_110: "🔥 Nolik, you can offer 110% / 175%!"
   }
 };
 
@@ -206,7 +192,6 @@ try {
     if (area !== "local") return;
     if (changes.appTheme && changes.appTheme.newValue) applyTheme(changes.appTheme.newValue);
     if (changes.savedReminders) { remindersList = changes.savedReminders.newValue || []; renderRemindersList(); }
-    if (changes.totalProcessed) nqLoadStats();
     if (changes.folderNotes || changes.activeFolder) nqLoadNotes();
     if (changes.folders || changes.activeFolder) nqRenderFolders();
     if (changes.savedDailyPerfLog) { dailyPerfLog = changes.savedDailyPerfLog.newValue || {}; renderDailyPerf(); }
@@ -427,6 +412,7 @@ try {
       renderLevelChips();
       renderDailyPerf();
       nqInit();
+      checkWhatsNewBadge();
     });
   });
 } catch (err) {}
@@ -474,6 +460,7 @@ if (btnClearCacheMain) {
     btnClearCacheMain.style.borderColor = "var(--success-green)";
     setTimeout(() => { btnClearCacheMain.innerText = orig; btnClearCacheMain.style.color = ""; btnClearCacheMain.style.borderColor = ""; }, 1500);
     arxaPlandaYavasYukle();
+    checkWhatsNewBadge();
   });
 }
 
@@ -1048,14 +1035,96 @@ function writeCommentToCRM(commentText, btnEl) {
     });
   });
 }
+
+function writeLeadPortraitToCRM(commentText, btnEl) {
+  const origText = btnEl.innerText;
+  const showBtnStatus = (msg, color) => {
+    btnEl.innerText = msg; btnEl.style.color = color; btnEl.style.borderColor = color;
+    setTimeout(() => { btnEl.innerText = origText; btnEl.style.color = ""; btnEl.style.borderColor = ""; }, 1800);
+  };
+
+  const now = new Date();
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mm = String(now.getMonth() + 1).padStart(2, "0");
+  const yyyy = now.getFullYear();
+  const mgr = (managerName || "Menecer").trim();
+  const formattedLine = `${dd}.${mm}.${yyyy} ${mgr} - ${String(commentText || "").trim()}`;
+
+  if (window.self !== window.top) {
+    try { window.parent.postMessage({ type: 'WRITE_LEAD_PORTRAIT', text: formattedLine }, '*'); } catch (e) {}
+    const onRes = (ev) => {
+      if (ev.source !== window.parent || !ev.data || ev.data.type !== 'WRITE_LEAD_PORTRAIT_RESULT') return;
+      window.removeEventListener('message', onRes); clearTimeout(tm);
+      if (ev.data.ok) showBtnStatus("✅ Save edildi!", "var(--success-green)"); else showBtnStatus("❌ Portrait tapılmadı", "var(--btn-danger)");
+    };
+    const tm = setTimeout(() => { window.removeEventListener('message', onRes); showBtnStatus("❌ CRM cavab vermədi", "var(--btn-danger)"); }, 1500);
+    window.addEventListener('message', onRes);
+    return;
+  }
+
+  if (!chrome || !chrome.tabs || !chrome.scripting) { showBtnStatus("✅ Göndərildi", "var(--success-green)"); return; }
+
+  chrome.tabs.query({ currentWindow: true }, (tabs) => {
+    if (chrome.runtime.lastError || !tabs || tabs.length === 0) { showBtnStatus("❌ Səhifə tapılmadı", "var(--btn-danger)"); return; }
+    const targetTab = tabs.find(tb => tb.active && tb.url && /^https?:/i.test(tb.url)) || tabs.find(tb => tb.url && /^https?:/i.test(tb.url));
+    if (!targetTab) { showBtnStatus("❌ CRM səhifəsi tapılmadı", "var(--btn-danger)"); return; }
+
+    chrome.scripting.executeScript({
+      target: { tabId: targetTab.id, allFrames: true },
+      args: [formattedLine],
+      func: (lineText) => {
+        const ta =
+          document.querySelector('textarea[data-testid="lead_portrait_card_content"]') ||
+          document.querySelector('textarea#portrait[formcontrolname="portrait"]') ||
+          document.querySelector('textarea#portrait');
+        if (!ta) return false;
+
+        const existing = ta.value || "";
+        const newVal = existing.length > 0 ? `${lineText}\n${existing}` : `${lineText}\n`;
+
+        ta.focus();
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+        if (setter) setter.call(ta, newVal); else ta.value = newVal;
+        ta.setSelectionRange(0, 0);
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        ta.dispatchEvent(new Event("change", { bubbles: true }));
+
+        setTimeout(() => {
+          const container = ta.closest("ktd-grid-item, form, .panel-page-block, .mat-mdc-card") || ta.parentElement?.parentElement || document;
+          const btns = Array.from(container.querySelectorAll("button"));
+          let saveBtn = btns.find((b) => {
+            const lbl = b.querySelector(".mdc-button__label");
+            return (lbl ? lbl.textContent : b.textContent).trim().toLowerCase() === "save";
+          });
+          if (!saveBtn) {
+            saveBtn = Array.from(document.querySelectorAll("button.mat-mdc-unelevated-button, button[mat-flat-button]")).find((b) => {
+              const lbl = b.querySelector(".mdc-button__label");
+              return (lbl ? lbl.textContent : b.textContent).trim().toLowerCase() === "save";
+            });
+          }
+          if (saveBtn && !saveBtn.disabled) saveBtn.click();
+        }, 120);
+
+        return true;
+      }
+    }, (results) => {
+      if (chrome.runtime.lastError) { showBtnStatus("❌ Xəta", "var(--btn-danger)"); return; }
+      const success = Array.isArray(results) && results.some(r => r && r.result === true);
+      if (success) showBtnStatus("✅ Save edildi!", "var(--success-green)"); else showBtnStatus("❌ Portrait tapılmadı", "var(--btn-danger)");
+    });
+  });
+}
 document.addEventListener("input", (e) => {
   if (e.target && e.target.classList.contains("editable-comment-area")) {
     const newText = e.target.value;
     const block = e.target.closest(".res-block");
     if (block) {
-      const copyBtn = block.querySelector(".copy-note-btn"), crmBtn = block.querySelector(".write-crm-btn");
+      const copyBtn = block.querySelector(".copy-note-btn");
+      const crmBtn = block.querySelector(".write-crm-btn");
+      const portBtn = block.querySelector(".write-portrait-btn");
       if (copyBtn) copyBtn.setAttribute("data-text", newText);
       if (crmBtn) crmBtn.setAttribute("data-text", newText);
+      if (portBtn) portBtn.setAttribute("data-text", newText);
     }
     e.target.textContent = newText;
     saveState();
@@ -1099,6 +1168,10 @@ document.addEventListener("click", (e) => {
   if (e.target && e.target.classList.contains("write-crm-btn")) {
     const block = e.target.closest(".res-block"), area = block ? block.querySelector(".editable-comment-area") : null;
     writeCommentToCRM(area ? area.value : e.target.getAttribute("data-text"), e.target);
+  }
+  if (e.target && e.target.classList.contains("write-portrait-btn")) {
+    const block = e.target.closest(".res-block"), area = block ? block.querySelector(".editable-comment-area") : null;
+    writeLeadPortraitToCRM(area ? area.value : e.target.getAttribute("data-text"), e.target);
   }
   if (e.target && e.target.classList.contains("tpl-btn")) {
     const block = e.target.closest(".res-block"), altChk = block ? block.querySelector(".alt-link-chk") : null;
@@ -1151,7 +1224,7 @@ async function fetchCsv(link) {
 
 async function arxaPlandaYavasYukle() {
   const butunLinkler = new Set(); Object.values(promoBaza).forEach(h => { if (h.link) butunLinkler.add(h.link); });
-  butunLinkler.add(nolik7Link); butunLinkler.add(nolik14Link); butunLinkler.add(nolikSeniorLink); butunLinkler.add(noAnswer2ksLink); butunLinkler.add(SCHEDULE_CSV_URL);
+  butunLinkler.add(nolik7Link); butunLinkler.add(nolik14Link); butunLinkler.add(nolikSeniorLink); butunLinkler.add(noAnswer2ksLink); butunLinkler.add(SCHEDULE_CSV_URL); butunLinkler.add(WHATSNEW_CSV_URL);
   for (const link of butunLinkler) { if (!csvCache[link]) { try { await fetchCsv(link); await new Promise(r => setTimeout(r, 1000)); } catch (e) {} } }
 }
 setTimeout(arxaPlandaYavasYukle, 2000);
@@ -1224,7 +1297,7 @@ function parseCrmDateStr(dStr) {
 }
 
 // ============================================================
-// 📅 AYLİQ İŞ QRAFİKİ MODULU (5 TEAM ÜZRƏ)
+// 📅 AYLİQ İŞ QRAFİKİ MODULU (5 TEAM + AÇILIB-BAĞLANAN AY)
 // ============================================================
 let scheduleState = {
   loaded: false,
@@ -1233,7 +1306,8 @@ let scheduleState = {
   days: [],
   managers: [],
   selectedMgrName: "",
-  selectedDateCol: "default"
+  selectedDateCol: "default",
+  monthOpen: false
 };
 
 function normName(str) {
@@ -1360,9 +1434,14 @@ function renderScheduleView() {
   const analysisEl = document.getElementById("sched-analysis-box");
   const totalBadge = document.getElementById("sched-total-days-badge");
   const monthGrid = document.getElementById("sched-month-grid");
+  const monthWrap = document.getElementById("sched-month-wrap");
+  const monthArrow = document.getElementById("sched-month-arrow");
 
   if (!bodyEl || !scheduleState.loaded) return;
   bodyEl.style.display = "block";
+
+  if (monthWrap) monthWrap.style.display = scheduleState.monthOpen ? "block" : "none";
+  if (monthArrow) monthArrow.textContent = scheduleState.monthOpen ? "▲ Gizlət" : "▼ Göstər";
 
   if (tlWrap && tlName) {
     tlName.textContent = scheduleState.selectedTeam;
@@ -1551,6 +1630,12 @@ if (btnCloseSchedule) btnCloseSchedule.addEventListener("click", () => {
 const btnRefreshSchedule = document.getElementById("btn-refresh-schedule");
 if (btnRefreshSchedule) btnRefreshSchedule.addEventListener("click", () => openScheduleUI(true));
 
+const btnToggleMonthGrid = document.getElementById("btn-toggle-month-grid");
+if (btnToggleMonthGrid) btnToggleMonthGrid.addEventListener("click", () => {
+  scheduleState.monthOpen = !scheduleState.monthOpen;
+  renderScheduleView();
+});
+
 const schedTeamSel = document.getElementById("sched-team-select");
 if (schedTeamSel) schedTeamSel.addEventListener("change", (e) => {
   scheduleState.selectedTeam = e.target.value;
@@ -1636,7 +1721,7 @@ function renderDailyPerf() {
 }
 
 // ============================================================
-// 📋 QEYDLƏR MODULU
+// 📋 QEYDLƏR MODULU (Statistika ləğv edilib)
 // ============================================================
 let nqIsChecking = false;
 let nqFolderActionMode = null;
@@ -1690,8 +1775,8 @@ function nqInit() {
   chrome.storage.local.get(['folders', 'activeFolder', 'folderNotes'], (res) => {
     if (!res.folders || res.folders.length === 0) {
       const defaultFolders = [{ id: 'f_1', name: 'Əsas' }, { id: 'f_2', name: 'Arxiv' }];
-      chrome.storage.local.set({ folders: defaultFolders, activeFolder: 'f_1', folderNotes: { f_1: [], f_2: [] } }, () => { nqRenderFolders(); nqLoadNotes(); nqLoadStats(); });
-    } else { nqRenderFolders(); nqLoadNotes(); nqLoadStats(); }
+      chrome.storage.local.set({ folders: defaultFolders, activeFolder: 'f_1', folderNotes: { f_1: [], f_2: [] } }, () => { nqRenderFolders(); nqLoadNotes(); });
+    } else { nqRenderFolders(); nqLoadNotes(); }
   });
   const folderTabs = document.getElementById('nq-folder-tabs');
   if (folderTabs && !folderTabs._wheelBound) {
@@ -1737,19 +1822,6 @@ function nqLoadNotes() {
   });
 }
 
-function nqLoadStats() {
-  chrome.storage.local.get(['totalProcessed'], (res) => {
-    const total = res.totalProcessed || 0;
-    const tpEl = document.getElementById('nq-total-processed'), tsEl = document.getElementById('nq-time-saved'), tuEl = document.getElementById('nq-time-unit');
-    if (tpEl) tpEl.innerText = total;
-    const savedSeconds = total * 3;
-    let timeText = "0", unitText = "San";
-    if (savedSeconds >= 60) { const mins = Math.floor(savedSeconds / 60), secs = savedSeconds % 60; timeText = `${mins}:${secs.toString().padStart(2, '0')}`; unitText = "Dəq"; }
-    else timeText = savedSeconds.toString();
-    if (tsEl) tsEl.innerText = timeText; if (tuEl) tuEl.innerText = unitText;
-  });
-}
-
 function nqAddItems(itemsArr) {
   const cleanItems = (itemsArr || []).map(s => String(s).replace(/^ID:\s*/i, "").trim()).filter(Boolean);
   if (cleanItems.length === 0) return;
@@ -1786,7 +1858,7 @@ async function nqDoCopy() {
 
 async function nqDoPaste() {
   const res = await new Promise((resolve) => { chrome.runtime.sendMessage({ action: "nqPaste" }, (ans) => resolve(ans || null)); });
-  if (res && res.ok) { nqShowToast(res.msg || "✅ Yapışdırıldı!"); nqLoadNotes(); nqLoadStats(); }
+  if (res && res.ok) { nqShowToast(res.msg || "✅ Yapışdırıldı!"); nqLoadNotes(); }
   else nqShowToast((res && res.msg) ? res.msg : "❌ Axtarış xanası tapılmadı!", true);
 }
 
@@ -1887,8 +1959,25 @@ if (nqClearAll) nqClearAll.addEventListener("click", () => {
 });
 
 // ============================================================
-// 🎯 AYLİQ PLAN MODULU
+// 🎯 AYLİQ PLAN MODULU (UP və Reactivation üçün Gündəlik Hədəf)
 // ============================================================
+function getRemainingDaysInMonth() {
+  const now = new Date();
+  const totalDays = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return Math.max(1, totalDays - now.getDate() + 1);
+}
+
+function buildDailyTargetHtml(evalRes) {
+  if (evalRes.validPlan <= 0) return "";
+  const daysLeft = getRemainingDaysInMonth();
+  if (evalRes.remaining <= 0) {
+    return `<div class="plan-daily-badge"><span>📅 Ay sonuna (${daysLeft} gün):</span><strong style="color:var(--success-green);">100% tamamlandı ✅</strong></div>`;
+  }
+  const perDay = evalRes.remaining / daysLeft;
+  const perDayStr = perDay % 1 === 0 ? String(perDay) : perDay.toFixed(1);
+  return `<div class="plan-daily-badge"><span>📅 100% üçün gündəlik (${daysLeft} gün qalıb):</span><strong style="color:var(--ticket-ink);">${perDayStr} ədəd / gün</strong></div>`;
+}
+
 function mergePlanConfig(saved) {
   const base = JSON.parse(JSON.stringify(defaultPlanConfig));
   if (!saved || typeof saved !== "object") return base;
@@ -1963,6 +2052,7 @@ function renderPlanView() {
         </div>
         <div class="plan-prog-track"><div id="plan-${key}-bar" class="plan-prog-bar" style="width:${barPct}%;"></div></div>
         <div id="plan-${key}-note" style="font-size:11px; margin-top:4px;">${noteHtml}</div>
+        <div id="plan-${key}-daily">${buildDailyTargetHtml(evalRes)}</div>
         <div id="plan-${key}-pills" class="plan-tier-pills">${pillsHtml}</div>
       </div>`;
   };
@@ -1995,7 +2085,7 @@ function renderPlanView() {
     const rEv = evaluateRatioPlan(planConfig.reactivation.plan, planConfig.reactivation.done, planConfig.reactivation.tiers);
     const qEv = evaluateQcTier(planConfig.qc.value, planConfig.qc.tiers);
     const updateCardDom = (key, ev) => {
-      const card = document.getElementById(`plan-card-${key}`), salD = document.getElementById(`plan-${key}-sal-disp`), pctD = document.getElementById(`plan-${key}-pct-disp`), barD = document.getElementById(`plan-${key}-bar`), noteD = document.getElementById(`plan-${key}-note`), pillsD = document.getElementById(`plan-${key}-pills`);
+      const card = document.getElementById(`plan-card-${key}`), salD = document.getElementById(`plan-${key}-sal-disp`), pctD = document.getElementById(`plan-${key}-pct-disp`), barD = document.getElementById(`plan-${key}-bar`), noteD = document.getElementById(`plan-${key}-note`), dailyD = document.getElementById(`plan-${key}-daily`), pillsD = document.getElementById(`plan-${key}-pills`);
       if (card) card.classList.toggle("target-hit", ev.validPlan > 0 && ev.validDone >= ev.validPlan);
       if (salD) salD.textContent = `Salary: +${ev.salaryPct}%`;
       if (pctD) pctD.innerHTML = `İcra: <b>${ev.ratioPct.toFixed(0)}%</b>`;
@@ -2006,6 +2096,7 @@ function renderPlanView() {
         else if (ev.nextTier) noteD.innerHTML = `✅ 100% tamamlandı! Növbəti pilləyə (<b>${ev.nextTier.targetPct}%</b> → +${ev.nextTier.salaryPct}% Salary): <strong style="color:var(--success-green);">${ev.nextNeeded} ədəd</strong>`;
         else noteD.innerHTML = `🏆 Maksimum hədəf tamamlandı!`;
       }
+      if (dailyD) dailyD.innerHTML = buildDailyTargetHtml(ev);
       if (pillsD) pillsD.innerHTML = ev.sorted.map(tr => { const reached = ev.validPlan > 0 && ev.ratioPct >= tr.targetPct - 0.0001; const reqCount = ev.validPlan > 0 ? ` (${Math.ceil((tr.targetPct / 100) * ev.validPlan)} əd)` : ""; return `<span class="plan-tier-pill ${reached ? 'reached' : ''} ${tr.targetPct === 100 ? 'base100' : ''}">${tr.targetPct}%${reqCount} → +${tr.salaryPct}%</span>`; }).join("");
     };
     updateCardDom("up", uEv); updateCardDom("reactivation", rEv);
@@ -2320,6 +2411,17 @@ function buildTemplateControlsHtml(fillFn, escFn) {
     </div>`;
 }
 
+function buildCommentActionsHtml(finalCommentText, escFn) {
+  return `<div>
+    <div class="comment-actions-row">
+      <span class="copy-note-btn" data-text="${escFn(finalCommentText)}">${t('copy_comment')}</span>
+      <span class="write-crm-btn" data-text="${escFn(finalCommentText)}">✍️ CRM-ə Yaz</span>
+      <span class="write-portrait-btn" data-text="${escFn(finalCommentText)}" title="Tarix və adınızla ən üst sətirə yazıb Save edər">👤 Lead Portrait</span>
+    </div>
+    <textarea class="editable-comment-area" rows="2">${escapeHtml(finalCommentText)}</textarea>
+  </div>`;
+}
+
 function buildStructuredComment(bolme, offerDetail, etirazText, ks) {
   const bolmeLabel = bolme === "idman" ? "İDMAN" : "KAZİNO";
   const ksCode = ks === "1ks" ? "1/3" : ks === "2ks" ? "2/3" : ks === "3ks" ? "3/3" : "Nolik";
@@ -2347,7 +2449,7 @@ function render2ksNoAnswerResultBlock(gameName, promo, promoPool, foundAmount, f
 
   return `<div class="res-block">✅ <b>${escapeHtml(gameName)} (${escapeHtml(fsCount)} FS)</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
-      <div><div class="comment-actions-row"><span class="copy-note-btn" data-text="${esc(finalCommentText)}">${t('copy_comment')}</span><span class="write-crm-btn" data-text="${esc(finalCommentText)}">✍️ CRM-ə Yaz</span></div><textarea class="editable-comment-area" rows="2">${escapeHtml(finalCommentText)}</textarea></div>
+      ${buildCommentActionsHtml(finalCommentText, esc)}
       ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
 }
 
@@ -2366,7 +2468,7 @@ function renderNolikSeniorBlock(muddet, promo, promoPool) {
 
   resultBox.innerHTML = `<div class="res-block">✅ <b>${escapeHtml(labelTitle)}</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
-      <div><div class="comment-actions-row"><span class="copy-note-btn" data-text="${esc(finalCommentText)}">${t('copy_comment')}</span><span class="write-crm-btn" data-text="${esc(finalCommentText)}">✍️ CRM-ə Yaz</span></div><textarea class="editable-comment-area" rows="2">${escapeHtml(finalCommentText)}</textarea></div>
+      ${buildCommentActionsHtml(finalCommentText, esc)}
       ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
 }
 
@@ -2424,7 +2526,7 @@ function renderResultBlock(title, promo, ks, bolme, muddet, foundAmount, fbAmoun
 
   return `<div class="res-block">✅ <b>${escapeHtml(title)}</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
-      <div><div class="comment-actions-row"><span class="copy-note-btn" data-text="${esc(finalCommentText)}">${t('copy_comment')}</span><span class="write-crm-btn" data-text="${esc(finalCommentText)}">✍️ CRM-ə Yaz</span></div><textarea class="editable-comment-area" rows="2">${escapeHtml(finalCommentText)}</textarea></div>
+      ${buildCommentActionsHtml(finalCommentText, esc)}
       ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
 }
 
@@ -2490,47 +2592,70 @@ async function promonuGetir() {
 }
 
 // ============================================================
-// 🆕 YENİLİKLƏR (NEW) MODULU
+// 🆕 YENİLİKLƏR (NEW) MODULU — Google Sheets A2 xanasından
 // ============================================================
-function initWhatsNew() {
-  const btn = document.getElementById("btn-open-whatsnew");
-  const ui = document.getElementById("whatsnew-ui");
-  const listEl = document.getElementById("whatsnew-list");
-  const closeBtn = document.getElementById("close-whatsnew-btn");
-  if (!btn || !ui || !listEl) return;
+let cachedWhatsNewText = "";
 
+async function fetchWhatsNewA2(forceRefresh = false) {
+  if (forceRefresh) delete csvCache[WHATSNEW_CSV_URL];
+  const csv = await fetchCsv(WHATSNEW_CSV_URL);
+  const matrix = parseCsvMatrix(csv);
+  const a2 = (matrix && matrix[1] && matrix[1][0] !== undefined) ? String(matrix[1][0]).trim() : "";
+  cachedWhatsNewText = a2;
+  return a2;
+}
+
+async function checkWhatsNewBadge() {
+  const btn = document.getElementById("btn-open-whatsnew");
+  if (!btn) return;
   try {
-    chrome.storage.local.get(["lastSeenVersion"], (d) => {
-      if (!chrome.runtime.lastError && d && d.lastSeenVersion !== APP_VERSION) {
+    const text = await fetchWhatsNewA2(false);
+    if (!text) { btn.classList.remove("has-new"); return; }
+    chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
+      if (!chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== text)) {
         btn.classList.add("has-new");
+      } else {
+        btn.classList.remove("has-new");
       }
     });
   } catch (e) {}
+}
 
-  btn.addEventListener("click", () => {
-    hideAllSubScreens();
-    ui.style.display = "block";
-    btn.classList.remove("has-new");
-    try { chrome.storage.local.set({ lastSeenVersion: APP_VERSION }); } catch (e) {}
+async function openWhatsNewUI(forceRefresh = false) {
+  const btn = document.getElementById("btn-open-whatsnew");
+  const ui = document.getElementById("whatsnew-ui");
+  const listEl = document.getElementById("whatsnew-list");
+  if (!ui || !listEl) return;
 
-    listEl.innerHTML = CHANGELOG_ITEMS.map(item => `
-      <div class="wn-item">
-        <div class="wn-ver">
-          <span>Versiya ${escapeHtml(item.version)}</span>
-          <span class="wn-date">${escapeHtml(item.date)}</span>
-        </div>
-        <ul class="wn-list">
-          ${item.changes.map(c => `<li>${escapeHtml(c)}</li>`).join("")}
-        </ul>
-      </div>
-    `).join("");
-  });
+  hideAllSubScreens();
+  ui.style.display = "block";
+  listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
 
-  if (closeBtn) {
-    closeBtn.addEventListener("click", () => {
-      ui.style.display = "none";
-      document.getElementById("main-ui").style.display = "block";
-    });
+  try {
+    const text = await fetchWhatsNewA2(forceRefresh);
+    if (btn) btn.classList.remove("has-new");
+    if (text) {
+      try { chrome.storage.local.set({ lastSeenWhatsNew: text }); } catch (e) {}
+      listEl.innerHTML = `<div class="wn-item">
+        <div class="wn-ver"><span>📢 Son Yeniləmə Məlumatı</span></div>
+        <div class="wn-content">${escapeHtml(text)}</div>
+      </div>`;
+    } else {
+      listEl.innerHTML = `<div class="info-box">Hazırda yeni yeniləmə qeydi yoxdur.</div>`;
+    }
+  } catch (err) {
+    listEl.innerHTML = `<div class="info-box" style="color:var(--btn-danger);">❌ Yüklənmədi: ${escapeHtml(err.message)}</div>`;
   }
 }
-initWhatsNew();
+
+const btnOpenWhatsNew = document.getElementById("btn-open-whatsnew");
+if (btnOpenWhatsNew) btnOpenWhatsNew.addEventListener("click", () => openWhatsNewUI(false));
+
+const btnRefreshWhatsNew = document.getElementById("btn-refresh-whatsnew");
+if (btnRefreshWhatsNew) btnRefreshWhatsNew.addEventListener("click", () => openWhatsNewUI(true));
+
+const btnCloseWhatsNew = document.getElementById("close-whatsnew-btn");
+if (btnCloseWhatsNew) btnCloseWhatsNew.addEventListener("click", () => {
+  document.getElementById("whatsnew-ui").style.display = "none";
+  document.getElementById("main-ui").style.display = "block";
+});
