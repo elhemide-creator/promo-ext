@@ -70,7 +70,7 @@
       --header-bg: linear-gradient(145deg, rgba(16, 10, 18, 0.94) 0%, rgba(12, 26, 44, 0.92) 55%, rgba(10, 32, 28, 0.92) 100%);
     }
 
-    /* 4. Şəkildəki Zeytun-Yaşıl Poliqon Teması */
+    /* 4. Zeytun-Yaşıl Poliqon Teması */
     [data-theme="polyolive"] {
       --accent: 143 166 41; --ok: 183 197 76;
       --bg-color: #14170c; --box-bg: rgba(24, 28, 15, 0.9); --border-color: #3a441e;
@@ -82,7 +82,7 @@
       --header-bg: linear-gradient(145deg, rgba(20, 24, 12, 0.96) 0%, rgba(46, 56, 22, 0.92) 100%);
     }
 
-    /* 5. Gündüz Rejimi (Ağ/Açıq səth, qara mətn, kontrast düymələr) */
+    /* 5. Gündüz Rejimi */
     [data-theme="day"] {
       color-scheme: light;
       --accent: 37 99 235; --ok: 16 149 102;
@@ -98,7 +98,7 @@
       --hist-accent: rgb(var(--accent));
     }
 
-    /* 6. Gecə Rejimi (Dərin gecə lacivərdi-qara, aydın kontrast) */
+    /* 6. Gecə Rejimi */
     [data-theme="night"] {
       color-scheme: dark;
       --accent: 99 102 241; --ok: 52 211 153;
@@ -136,7 +136,6 @@
     .circuit-pulse.fast { stroke-dasharray: 18 160; animation-duration: 4.2s; animation-delay: -1.1s; }
     @keyframes circuitFlow { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
 
-    /* Zeytun Poliqon Arxa Planı */
     .bg-polyolive {
       background:
         linear-gradient(135deg, rgba(143,166,41,0.22) 25%, transparent 25%) -28px 0,
@@ -146,7 +145,6 @@
       background-size: 56px 56px;
     }
 
-    /* Yeni İl: 4 kənarda işıqlar, ortada yanıb-sönən ağac və qar */
     .ny-glow {
       position: absolute; inset: 0;
       background:
@@ -197,7 +195,7 @@
     * { box-sizing: border-box; }
     button, .tpl-btn, .tag-btn, .title-chip, .promo-code, .promo-refresh-btn, .copy-note-btn, .write-crm-btn, .write-portrait-btn { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
 
-    body { position: relative; width: 100%; min-width: 340px; overflow-x: hidden; margin: 0; padding: 10px 10px 10px 48px; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-color); letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; background-color: var(--bg-color); }
+    body { position: relative; width: 100%; min-width: 340px; overflow-x: hidden; margin: 0; padding: 10px; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-color); letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; background-color: var(--bg-color); }
     #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui { position: relative; z-index: 1; }
     h3, h4 { letter-spacing: 0.02em; text-transform: uppercase; font-size: 13.5px; }
 
@@ -216,8 +214,8 @@
     @keyframes pulseRed { 0%, 100% { background: var(--btn-danger); } 50% { background: #8f322b; } }
     @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes newShinePulse {
-      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.55), 0 0 22px rgb(var(--accent) / 0.35); transform: scale(1); }
-      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 0 34px rgb(var(--accent) / 0.65); transform: scale(1.015); }
+      0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.5), 0 0 18px rgb(var(--accent) / 0.3); }
+      50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.9), 0 0 28px rgb(var(--accent) / 0.55); }
     }
 
     #alarm-banner { display: none; background: var(--btn-danger); color: #fff; padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 10px; animation: pulseRed 1.2s infinite; font-size: 13px; font-weight: 600; align-items: center; justify-content: space-between; text-align: left; }
@@ -227,7 +225,7 @@
       background-image: linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px);
       background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right;
       background-size: 12px 1.5px, 1.5px 12px; background-repeat: no-repeat;
-      border: 1px solid var(--border-color); border-radius: var(--r-md); padding: 15px;
+      border: 1px solid var(--border-color); border-radius: var(--r-md); padding: 14px;
       box-shadow: 0 6px 22px var(--shadow), inset 0 0 18px rgba(255, 255, 255, 0.02); backdrop-filter: blur(7px);
     }
 
@@ -244,9 +242,9 @@
     .set-group input, .set-group select, .set-group textarea { width: 100%; padding: 8px 10px; }
     .set-group input[type="checkbox"] { width: auto; }
     .set-row { display: flex; gap: 8px; } .set-row .set-group { flex: 1; min-width: 0; }
-    #settings-ui hr { border: 0; border-bottom: 1px solid var(--border-color) !important; margin: 16px 0 !important; }
-    .set-btns { display: flex; gap: 8px; position: sticky; bottom: 0; margin: 18px -15px -15px; padding: 12px 15px 15px; background: var(--bg-color); border-top: 1px solid var(--border-color); border-radius: 0 0 var(--r-md) var(--r-md); z-index: 3; }
-    .set-btns button { flex: 1; padding: 10px; border-radius: var(--r-sm); cursor: pointer; font-weight: 600; font-size: 13px; }
+    #settings-ui hr { border: 0; border-bottom: 1px solid var(--border-color) !important; margin: 14px 0 !important; }
+    .set-btns { display: flex; gap: 8px; margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+    .set-btns button { flex: 1; padding: 9px; border-radius: var(--r-sm); cursor: pointer; font-weight: 600; font-size: 12.5px; }
     #save-settings-btn { background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--cyber-line); }
     #save-settings-btn:hover { border-color: var(--ticket-accent); box-shadow: 0 0 14px var(--cyber-glow); }
     #close-settings-btn { background: transparent; color: var(--info-text); border: 1px solid var(--border-color); }
@@ -262,81 +260,84 @@
     #main-ui { display: none; animation: fadeIn .2s ease; }
 
     /* =====================================================
-       SOL TABBAR (HOVER + KLİKLƏ AÇILAN MENYU)
+       ÜST SƏTİR: SOLDA AÇILAN TABBAR + KİÇİK NEW DÜYMƏSİ
        ===================================================== */
-    #left-tabbar {
-      position: fixed;
-      top: 10px;
-      left: 8px;
-      z-index: 25;
+    .top-bar-row {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 25;
+    }
+
+    #left-tabbar {
+      position: relative;
+      flex-shrink: 0;
     }
     .tabbar-trigger {
-      width: 34px;
-      height: 36px;
-      border-radius: 8px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
       border: 1px solid var(--cyber-line);
       background: var(--box-bg);
       color: var(--ticket-ink);
-      font-size: 16px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px var(--shadow);
+      gap: 4px;
+      box-shadow: 0 3px 10px var(--shadow);
       backdrop-filter: blur(8px);
     }
     .tabbar-trigger:hover {
       border-color: var(--ticket-accent);
       background: var(--btn-primary-hover);
       color: var(--on-primary);
-      box-shadow: 0 0 14px var(--cyber-glow);
     }
 
     .tabbar-drawer {
       position: absolute;
-      top: 42px;
+      top: 35px;
       left: 0;
-      width: 158px;
-      padding: 6px;
+      width: 152px;
+      padding: 5px;
       border-radius: var(--r-md);
       background: var(--box-bg);
       border: 1px solid var(--cyber-line);
-      box-shadow: 0 12px 30px var(--shadow), 0 0 18px var(--cyber-glow);
+      box-shadow: 0 12px 28px var(--shadow), 0 0 16px var(--cyber-glow);
       backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       opacity: 0;
       visibility: hidden;
-      transform: translateX(-8px) scale(0.97);
+      transform: translateY(-4px) scale(0.98);
       pointer-events: none;
-      transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+      transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
     }
     #left-tabbar:hover .tabbar-drawer,
     #left-tabbar:focus-within .tabbar-drawer,
     #left-tabbar.pinned .tabbar-drawer {
       opacity: 1;
       visibility: visible;
-      transform: translateX(0) scale(1);
+      transform: translateY(0) scale(1);
       pointer-events: auto;
-      transition: opacity .18s ease, transform .18s ease;
+      transition: opacity .16s ease, transform .16s ease;
     }
 
     .tabbar-item {
       width: 100%;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border-radius: 7px;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 6px;
       border: 1px solid transparent;
       background: var(--info-bg);
       color: var(--text-color);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -345,63 +346,60 @@
       border-color: var(--ticket-accent);
       background: var(--btn-primary);
       color: var(--on-primary);
-      transform: translateX(2px);
     }
-    .tabbar-item .tb-ico { font-size: 13px; flex-shrink: 0; }
+    .tabbar-item .tb-ico { font-size: 12px; flex-shrink: 0; }
     .tabbar-sep { height: 1px; background: var(--border-color); margin: 2px 0; }
 
-    /* =====================================================
-       ƏSAS EKRANIN ƏN ÜSTÜNDƏ PARLAYAN NEW BANNERİ
-       ===================================================== */
+    /* KİÇİK VƏ PARLAYAN NEW DÜYMƏSİ */
     #top-new-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      width: 100%;
-      padding: 9px 13px;
-      margin-bottom: 10px;
-      border-radius: var(--r-md);
-      border: 1px solid var(--ticket-accent);
-      background: var(--header-bg);
-      color: var(--header-text);
-      font-size: 12px;
+      flex: 1;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--cyber-line);
+      background: var(--box-bg);
+      color: var(--text-color);
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-      position: relative;
-      box-shadow: 0 4px 16px var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 3px 10px var(--shadow);
+      backdrop-filter: blur(8px);
     }
     #top-new-banner:hover {
       border-color: var(--ticket-accent);
-      box-shadow: 0 0 18px var(--cyber-glow);
+      color: var(--ticket-ink);
     }
     #top-new-banner .new-badge-pill {
-      padding: 2px 8px;
+      padding: 1px 6px;
       border-radius: 99px;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: .04em;
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--header-text);
+      background: rgba(128, 128, 128, 0.2);
+      color: var(--info-text);
     }
     #top-new-banner.has-new {
       border-color: #ef4444;
-      background: linear-gradient(120deg, rgba(239, 68, 68, 0.28), rgba(245, 158, 11, 0.24), var(--header-bg));
-      animation: newShinePulse 1.5s infinite ease-in-out;
+      color: #ffffff;
+      background: linear-gradient(120deg, rgba(239, 68, 68, 0.34), rgba(245, 158, 11, 0.28));
+      animation: newShinePulse 1.4s infinite ease-in-out;
     }
     #top-new-banner.has-new .new-badge-pill {
       background: #ef4444;
       color: #ffffff;
-      box-shadow: 0 0 10px #ef4444;
+      box-shadow: 0 0 8px #ef4444;
     }
 
     /* 🆕 YENİLİKLƏR PƏNCƏRƏSİ */
     #whatsnew-ui { text-align: left; }
-    .wn-item { background: var(--info-bg); border: 1px solid var(--border-color); border-left: 3px solid var(--ticket-accent); border-radius: var(--r-sm); padding: 12px; margin-bottom: 10px; }
-    .wn-ver { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ticket-ink); margin-bottom: 8px; }
-    .wn-content { font-size: 12.5px; line-height: 1.6; color: var(--text-color); white-space: pre-wrap; word-break: break-word; }
+    .wn-item { background: var(--info-bg); border: 1px solid var(--border-color); border-left: 3px solid var(--ticket-accent); border-radius: var(--r-sm); padding: 11px; margin-bottom: 10px; }
+    .wn-ver { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--ticket-ink); margin-bottom: 6px; }
+    .wn-content { font-size: 12px; line-height: 1.55; color: var(--text-color); white-space: pre-wrap; word-break: break-word; }
 
-    #header-bar { background: var(--header-bg); color: var(--header-text); border: 1px solid var(--cyber-line); border-radius: var(--r-md); padding: 13px 14px; margin-bottom: 10px; font-weight: 600; font-size: 13px; text-align: left; box-shadow: 0 6px 20px var(--shadow), inset 0 0 22px rgba(255, 255, 255, 0.03); backdrop-filter: blur(7px); }
+    #header-bar { background: var(--header-bg); color: var(--header-text); border: 1px solid var(--cyber-line); border-radius: var(--r-md); padding: 12px 13px; margin-bottom: 10px; font-weight: 600; font-size: 13px; text-align: left; box-shadow: 0 6px 20px var(--shadow), inset 0 0 22px rgba(255, 255, 255, 0.03); backdrop-filter: blur(7px); }
     .head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
     .head-row > span:first-child { white-space: nowrap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--info-text); }
     .head-row span.val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ticket-ink); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-shadow: 0 0 10px var(--cyber-glow); }
@@ -632,7 +630,7 @@
     .perf-lbl { font-size: 9.5px; color: var(--info-text); margin-top: 4px; line-height: 1.25; }
 
     /* SCREENSAVER (5 saniyə maus kənarda qaldıqda) */
-    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui, #left-tabbar {
+    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui, .top-bar-row {
       transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
     }
     body:not(:hover):not(:focus-within) #main-ui,
@@ -641,7 +639,7 @@
     body:not(:hover):not(:focus-within) #notes-ui,
     body:not(:hover):not(:focus-within) #schedule-ui,
     body:not(:hover):not(:focus-within) #whatsnew-ui,
-    body:not(:hover):not(:focus-within) #left-tabbar {
+    body:not(:hover):not(:focus-within) .top-bar-row {
       opacity: 0;
       transform: scale(0.985);
       pointer-events: none;
@@ -675,7 +673,6 @@
     <div class="bg-layer bg-newyear">
       <div class="ny-glow"></div>
 
-      <!-- 4 Kənarın İşıqları -->
       <div class="ny-edge ny-edge-top">
         <span class="ny-bulb r"></span><span class="ny-bulb g"></span><span class="ny-bulb e"></span><span class="ny-bulb b"></span>
         <span class="ny-bulb r"></span><span class="ny-bulb g"></span><span class="ny-bulb e"></span><span class="ny-bulb b"></span>
@@ -697,7 +694,6 @@
         <span class="ny-bulb e"></span><span class="ny-bulb b"></span><span class="ny-bulb r"></span><span class="ny-bulb g"></span>
       </div>
 
-      <!-- Ortada Yanıb-Sönən Yeni İl Ağacı -->
       <div class="ny-tree-wrap">
         <svg viewBox="0 0 240 320" width="100%" height="100%" fill="none">
           <rect x="106" y="268" width="28" height="36" rx="4" fill="#4b2e19"/>
@@ -732,20 +728,6 @@
       <span class="ny-snow" style="left:92%; animation-duration:7.9s; animation-delay:-0.8s;"></span>
     </div>
   </div>
-
-  <!-- SOL TABBAR (HOVER + KLİKLƏ AÇILAN) -->
-  <nav id="left-tabbar" aria-label="Sürətli bölmələr">
-    <button type="button" id="btn-tabbar-toggle" class="tabbar-trigger" title="Menyunu aç / bağla">☰</button>
-    <div id="left-tabbar-drawer" class="tabbar-drawer">
-      <button type="button" id="btn-open-plan" class="tabbar-item"><span class="tb-ico">🎯</span><span>Plan</span></button>
-      <button type="button" id="btn-open-schedule" class="tabbar-item"><span class="tb-ico">📅</span><span>Qrafik</span></button>
-      <button type="button" id="btn-open-notes" class="tabbar-item"><span class="tb-ico">📋</span><span>Qeydlər</span></button>
-      <div class="tabbar-sep"></div>
-      <button type="button" id="btn-clear-cache-main" class="tabbar-item"><span class="tb-ico">🧹</span><span>Yenilə</span></button>
-      <button type="button" id="btn-side" class="tabbar-item"><span class="tb-ico">◨</span><span>Yan Panel</span></button>
-      <button type="button" id="btn-open-settings" class="tabbar-item"><span class="tb-ico">⚙</span><span>Ayarlar</span></button>
-    </div>
-  </nav>
   
   <!-- BİRDƏFƏLİK ŞİFRƏ + AD QEYDİYYATI EKRANI -->
   <div id="setup-screen">
@@ -999,7 +981,7 @@
   <!-- 🆕 YENİLİKLƏR PƏNCƏRƏSİ -->
   <div id="whatsnew-ui">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="margin:0; font-size:15px;">🆕 Son Yeniliklər</h3>
+      <h3 style="margin:0; font-size:14px;">🆕 Yeniliklər</h3>
       <div style="display:flex; gap:4px; align-items:center;">
         <button type="button" id="btn-refresh-whatsnew" class="small-icon-btn" style="font-size:11px; padding:4px 8px; margin-left:0;" title="Yenilə">🔄</button>
         <button type="button" id="close-whatsnew-btn" class="small-icon-btn" style="border-color:var(--btn-danger); color:#ff8a80; font-size:11px; padding:4px 8px; margin-left:0;">✖</button>
@@ -1010,11 +992,25 @@
 
   <!-- ƏSAS EKRAN -->
   <div id="main-ui">
-    <!-- ƏN ÜST PARLAYAN NEW DÜYMƏSİ -->
-    <button type="button" id="top-new-banner" title="Son yeniliklərə bax">
-      <span>🆕 YENİLİKLƏR (NEW)</span>
-      <span id="top-new-badge" class="new-badge-pill">Bax</span>
-    </button>
+    <div class="top-bar-row">
+      <nav id="left-tabbar" aria-label="Sürətli bölmələr">
+        <button type="button" id="btn-tabbar-toggle" class="tabbar-trigger" title="Menyunu aç / bağla">☰</button>
+        <div id="left-tabbar-drawer" class="tabbar-drawer">
+          <button type="button" id="btn-open-plan" class="tabbar-item"><span class="tb-ico">🎯</span><span>Plan</span></button>
+          <button type="button" id="btn-open-schedule" class="tabbar-item"><span class="tb-ico">📅</span><span>Qrafik</span></button>
+          <button type="button" id="btn-open-notes" class="tabbar-item"><span class="tb-ico">📋</span><span>Qeydlər</span></button>
+          <div class="tabbar-sep"></div>
+          <button type="button" id="btn-clear-cache-main" class="tabbar-item"><span class="tb-ico">🧹</span><span>Yenilə</span></button>
+          <button type="button" id="btn-side" class="tabbar-item"><span class="tb-ico">◨</span><span>Yan Panel</span></button>
+          <button type="button" id="btn-open-settings" class="tabbar-item"><span class="tb-ico">⚙</span><span>Ayarlar</span></button>
+        </div>
+      </nav>
+
+      <button type="button" id="top-new-banner" title="Son yeniliklərə bax">
+        <span>🆕 NEW</span>
+        <span id="top-new-badge" class="new-badge-pill">Bax</span>
+      </button>
+    </div>
 
     <div id="alarm-banner">
       <div>⏰ <span id="alarm-banner-text"></span></div>
