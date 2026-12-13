@@ -83,7 +83,7 @@ function applyTranslations() {
 }
 
 function applyTheme(theme) {
-  const valid = ["light", "dark", "newyear"].includes(theme) ? theme : "light";
+  const valid = ["light", "dark", "newyear", "polyolive", "day", "night"].includes(theme) ? theme : "light";
   document.body.setAttribute('data-theme', valid);
   const tSel = document.getElementById('theme-select');
   if (tSel) tSel.value = valid;
@@ -94,6 +94,11 @@ function hideAllSubScreens() {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
+}
+
+function closeLeftTabbar() {
+  const tb = document.getElementById("left-tabbar");
+  if (tb) tb.classList.remove("pinned");
 }
 
 function getOrCreateDeviceId() {
@@ -168,6 +173,19 @@ const btnCopyHeaderId = document.getElementById("btn-copy-header-id");
 const breadcrumb = document.getElementById("breadcrumb"), clientNameInput = document.getElementById("client-name-input");
 const btnStopAlarm = document.getElementById("btn-stop-alarm"), vipAlert = document.getElementById("vip-alert"), stepsContainer = document.getElementById("steps-container");
 const btn2ksNoAnswer = document.getElementById("btn-2ks-no-answer");
+
+const btnTabbarToggle = document.getElementById("btn-tabbar-toggle");
+if (btnTabbarToggle) {
+  btnTabbarToggle.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const tb = document.getElementById("left-tabbar");
+    if (tb) tb.classList.toggle("pinned");
+  });
+}
+document.addEventListener("click", (e) => {
+  const tb = document.getElementById("left-tabbar");
+  if (tb && !tb.contains(e.target)) tb.classList.remove("pinned");
+});
 
 if (btnStopAlarm) btnStopAlarm.addEventListener("click", () => { document.getElementById("alarm-banner").style.display = "none"; });
 
@@ -453,12 +471,14 @@ if (smBtn) smBtn.addEventListener("click", async () => {
 const btnClearCacheMain = document.getElementById("btn-clear-cache-main");
 if (btnClearCacheMain) {
   btnClearCacheMain.addEventListener("click", () => {
+    closeLeftTabbar();
     for (const k in csvCache) delete csvCache[k];
-    const orig = btnClearCacheMain.innerText;
-    btnClearCacheMain.innerText = "✅ Yeniləndi";
+    const lblSpan = btnClearCacheMain.querySelector("span:last-child");
+    const orig = lblSpan ? lblSpan.innerText : btnClearCacheMain.innerText;
+    if (lblSpan) lblSpan.innerText = "Yeniləndi ✅";
     btnClearCacheMain.style.color = "var(--success-green)";
     btnClearCacheMain.style.borderColor = "var(--success-green)";
-    setTimeout(() => { btnClearCacheMain.innerText = orig; btnClearCacheMain.style.color = ""; btnClearCacheMain.style.borderColor = ""; }, 1500);
+    setTimeout(() => { if (lblSpan) lblSpan.innerText = orig; btnClearCacheMain.style.color = ""; btnClearCacheMain.style.borderColor = ""; }, 1500);
     arxaPlandaYavasYukle();
     checkWhatsNewBadge();
   });
@@ -742,6 +762,7 @@ function lockAdvancedSettings() {
 
 const osBtn = document.getElementById("btn-open-settings");
 if (osBtn) osBtn.addEventListener("click", () => {
+  closeLeftTabbar();
   hideAllSubScreens();
   document.getElementById("settings-ui").style.display = "block";
   document.getElementById("set-manager-name").value = managerName;
@@ -1327,8 +1348,8 @@ function getShiftBadgeClass(val) {
   if (s.includes("vac")) return "shift-vac";
   if (s.includes("sick")) return "shift-sick";
   if (s.startsWith("09:") || s.startsWith("9:")) return "shift-09";
-  if (s.startsWith("11:")) return "shift-11";
-  if (s.startsWith("13:")) return "shift-13";
+  if (s.startsWith("11:") || s.startsWith("11:")) return "shift-11";
+  if (s.startsWith("13:") || s.startsWith("13:")) return "shift-13";
   return "shift-other";
 }
 
@@ -1588,6 +1609,7 @@ function renderScheduleView() {
 }
 
 async function openScheduleUI(forceRefresh = false) {
+  closeLeftTabbar();
   hideAllSubScreens();
   const ui = document.getElementById("schedule-ui");
   const loadEl = document.getElementById("sched-loading");
@@ -1721,7 +1743,7 @@ function renderDailyPerf() {
 }
 
 // ============================================================
-// 📋 QEYDLƏR MODULU (Statistika ləğv edilib)
+// 📋 QEYDLƏR MODULU
 // ============================================================
 let nqIsChecking = false;
 let nqFolderActionMode = null;
@@ -1901,7 +1923,7 @@ async function nqStartStatusCheck() {
 }
 
 const btnOpenNotes = document.getElementById("btn-open-notes");
-if (btnOpenNotes) btnOpenNotes.addEventListener("click", () => { hideAllSubScreens(); document.getElementById("notes-ui").style.display = "block"; nqInit(); });
+if (btnOpenNotes) btnOpenNotes.addEventListener("click", () => { closeLeftTabbar(); hideAllSubScreens(); document.getElementById("notes-ui").style.display = "block"; nqInit(); });
 const btnCloseNotes = document.getElementById("close-notes-btn");
 if (btnCloseNotes) btnCloseNotes.addEventListener("click", () => { document.getElementById("notes-ui").style.display = "none"; document.getElementById("main-ui").style.display = "block"; });
 const nqBtnCopy = document.getElementById("nq-btn-copy"); if (nqBtnCopy) nqBtnCopy.addEventListener("click", nqDoCopy);
@@ -2009,6 +2031,7 @@ function evaluateQcTier(qcVal, tiers) {
 }
 
 function openPlanUI() {
+  closeLeftTabbar();
   chrome.storage.local.get(["savedPlanConfig"], (items) => {
     if (items.savedPlanConfig) planConfig = mergePlanConfig(items.savedPlanConfig);
     renderPlanView(); hideAllSubScreens();
@@ -2140,7 +2163,7 @@ function renderPlanEditor() {
       <div style="background:var(--box-bg); padding:8px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:10px;"><b style="font-size:11.5px; display:block; margin-bottom:4px;">1) UP Cədvəli</b>${renderTierRows("up", planConfig.up.tiers, "Plan %")}</div>
       <div style="background:var(--box-bg); padding:8px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:10px;"><b style="font-size:11.5px; display:block; margin-bottom:4px;">2) Reactivation Cədvəli</b>${renderTierRows("reactivation", planConfig.reactivation.tiers, "Plan %")}</div>
       <div style="background:var(--box-bg); padding:8px; border-radius:8px; border:1px solid var(--border-color); margin-bottom:10px;"><b style="font-size:11.5px; display:block; margin-bottom:4px;">3) QC % Cədvəli</b>${renderTierRows("qc", planConfig.qc.tiers, "QC %")}</div>
-      <div style="display:flex; gap:6px; margin-top:10px;"><button type="button" id="btn-save-plan-config" style="flex:2; padding:8px; background:var(--btn-primary); color:var(--ticket-ink); border:1px solid var(--cyber-line); border-radius:7px; font-weight:bold; cursor:pointer; font-size:12px;">💾 Yadda Saxla</button><button type="button" id="btn-reset-plan-config" style="flex:1; padding:8px; background:var(--btn-danger); color:#fff; border:none; border-radius:7px; font-weight:bold; cursor:pointer; font-size:12px;">↺ Sıfırla</button></div></div>`;
+      <div style="display:flex; gap:6px; margin-top:10px;"><button type="button" id="btn-save-plan-config" style="flex:2; padding:8px; background:var(--btn-primary); color:var(--on-primary); border:1px solid var(--cyber-line); border-radius:7px; font-weight:bold; cursor:pointer; font-size:12px;">💾 Yadda Saxla</button><button type="button" id="btn-reset-plan-config" style="flex:1; padding:8px; background:var(--btn-danger); color:#fff; border:none; border-radius:7px; font-weight:bold; cursor:pointer; font-size:12px;">↺ Sıfırla</button></div></div>`;
 
   editBox.querySelectorAll(".inp-tier-c1").forEach(inp => inp.addEventListener("input", () => { planConfig[inp.getAttribute("data-bucket")].tiers[parseInt(inp.getAttribute("data-idx"), 10)].threshold = parseFloat(inp.value) || 0; savePlanConfig(); }));
   editBox.querySelectorAll(".inp-tier-tp").forEach(inp => inp.addEventListener("input", () => { planConfig[inp.getAttribute("data-bucket")].tiers[parseInt(inp.getAttribute("data-idx"), 10)].targetPct = parseFloat(inp.value) || 0; savePlanConfig(); }));
@@ -2164,6 +2187,7 @@ document.getElementById("btn-toggle-plan-edit").addEventListener("click", () => 
 
 const btnSide = document.getElementById("btn-side");
 if (btnSide) btnSide.addEventListener("click", async () => {
+  closeLeftTabbar();
   try { await chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT }); if (window.self === window.top) window.close(); return; } catch (e) {}
   try { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); if (tab && chrome.sidePanel) { await chrome.sidePanel.open({ windowId: tab.windowId }); if (window.self === window.top) window.close(); } } catch (e) {}
 });
@@ -2607,25 +2631,32 @@ async function fetchWhatsNewA2() {
 }
 
 async function checkWhatsNewBadge() {
-  const btn = document.getElementById("btn-open-whatsnew");
-  if (!btn) return;
+  const banner = document.getElementById("top-new-banner");
+  const badge = document.getElementById("top-new-badge");
+  if (!banner) return;
   try {
     const text = await fetchWhatsNewA2();
-    if (!text) { btn.classList.remove("has-new"); return; }
+    if (!text) {
+      banner.classList.remove("has-new");
+      if (badge) badge.textContent = "Bax";
+      return;
+    }
     chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
       if (!chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== text)) {
-        btn.classList.add("has-new");
+        banner.classList.add("has-new");
+        if (badge) badge.textContent = "YENİ!";
       } else {
-        btn.classList.remove("has-new");
+        banner.classList.remove("has-new");
+        if (badge) badge.textContent = "Bax";
       }
     });
   } catch (e) {}
 }
 
-setInterval(checkWhatsNewBadge, 180000);
-
 async function openWhatsNewUI(forceRefresh = false) {
-  const btn = document.getElementById("btn-open-whatsnew");
+  closeLeftTabbar();
+  const banner = document.getElementById("top-new-banner");
+  const badge = document.getElementById("top-new-badge");
   const ui = document.getElementById("whatsnew-ui");
   const listEl = document.getElementById("whatsnew-list");
   if (!ui || !listEl) return;
@@ -2635,8 +2666,9 @@ async function openWhatsNewUI(forceRefresh = false) {
   listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
 
   try {
-    const text = await fetchWhatsNewA2(forceRefresh);
-    if (btn) btn.classList.remove("has-new");
+    const text = await fetchWhatsNewA2();
+    if (banner) banner.classList.remove("has-new");
+    if (badge) badge.textContent = "Bax";
     if (text) {
       try { chrome.storage.local.set({ lastSeenWhatsNew: text }); } catch (e) {}
       listEl.innerHTML = `<div class="wn-item">
@@ -2651,7 +2683,9 @@ async function openWhatsNewUI(forceRefresh = false) {
   }
 }
 
-const btnOpenWhatsNew = document.getElementById("btn-open-whatsnew");
+setInterval(checkWhatsNewBadge, 180000);
+
+const btnOpenWhatsNew = document.getElementById("top-new-banner");
 if (btnOpenWhatsNew) btnOpenWhatsNew.addEventListener("click", () => openWhatsNewUI(false));
 
 const btnRefreshWhatsNew = document.getElementById("btn-refresh-whatsnew");
