@@ -18,7 +18,7 @@
       --info-text: #9a9eab;
       --btn-primary: #1a1d26;
       --btn-primary-hover: #242834;
-      --on-primary: #f4f2ec;
+      --on-primary: #ffffff;
       --btn-secondary: #3f4454;
       --btn-purple: var(--btn-primary);
       --btn-danger: #d4524a;
@@ -46,25 +46,69 @@
     }
 
     /* 1. Qrafit Elektron */
-    [data-theme="light"] { --accent: 212 168 79; --ok: 56 184 154; }
+    [data-theme="light"] {
+      --accent: 212 168 79; --ok: 56 184 154;
+      --on-primary: #ffffff;
+    }
 
     /* 2. Dərin Qara Elektron */
     [data-theme="dark"] {
       --accent: 45 212 191; --ok: 134 239 172;
       --bg-color: #05080b; --box-bg: rgba(10, 14, 18, 0.9); --border-color: #1b2630;
       --text-color: #eef4f5; --info-bg: rgba(6, 10, 13, 0.88); --info-text: #8a99a3;
-      --btn-primary: #0e1519; --btn-primary-hover: #16212a; --on-primary: #eaf8f6;
+      --btn-primary: #0e1519; --btn-primary-hover: #16212a; --on-primary: #ffffff;
       --btn-secondary: #2f3d47; --input-bg: rgba(4, 7, 9, 0.94); --hist-bg: rgba(10, 15, 19, 0.92);
     }
 
-    /* 3. Yeni İl Teması (Təkmilləşdirilmiş) */
+    /* 3. Yeni İl Teması */
     [data-theme="newyear"] {
       --accent: 251 191 36; --ok: 52 211 153; --btn-danger: #ef4444;
       --bg-color: #060d18; --box-bg: rgba(11, 20, 34, 0.84); --border-color: #253b59;
       --text-color: #f8fafc; --info-bg: rgba(7, 14, 26, 0.84); --info-text: #9db4d0;
-      --btn-primary: #101e33; --btn-primary-hover: #182c4a; --on-primary: #fffbeb;
+      --btn-primary: #101e33; --btn-primary-hover: #182c4a; --on-primary: #ffffff;
       --btn-secondary: #334a66; --input-bg: rgba(5, 11, 21, 0.92); --hist-bg: rgba(11, 21, 36, 0.9);
       --header-bg: linear-gradient(145deg, rgba(16, 10, 18, 0.94) 0%, rgba(12, 26, 44, 0.92) 55%, rgba(10, 32, 28, 0.92) 100%);
+    }
+
+    /* 4. Şəkildəki Zeytun-Yaşıl Poliqon Teması */
+    [data-theme="polyolive"] {
+      --accent: 143 166 41; --ok: 183 197 76;
+      --bg-color: #14170c; --box-bg: rgba(24, 28, 15, 0.9); --border-color: #3a441e;
+      --text-color: #f4f6eb; --info-bg: rgba(17, 20, 10, 0.88); --info-text: #aeb886;
+      --btn-primary: #b7c54c; --btn-primary-hover: #c7d659; --on-primary: #0a0c05;
+      --btn-secondary: #4e5b27; --btn-danger: #d4524a;
+      --header-text: #f7f9ee; --input-bg: rgba(14, 17, 8, 0.94); --input-text: #f4f6eb;
+      --hist-bg: rgba(24, 28, 15, 0.92);
+      --header-bg: linear-gradient(145deg, rgba(20, 24, 12, 0.96) 0%, rgba(46, 56, 22, 0.92) 100%);
+    }
+
+    /* 5. Gündüz Rejimi (Ağ/Açıq səth, qara mətn, kontrast düymələr) */
+    [data-theme="day"] {
+      color-scheme: light;
+      --accent: 37 99 235; --ok: 16 149 102;
+      --bg-color: #f3f5f8; --box-bg: rgba(255, 255, 255, 0.94); --border-color: #d0d7e2;
+      --text-color: #0f172a; --info-bg: #eef2f7; --info-text: #475569;
+      --btn-primary: #0f172a; --btn-primary-hover: #1e293b; --on-primary: #ffffff;
+      --btn-secondary: #64748b; --btn-danger: #dc2626;
+      --header-text: #ffffff; --input-bg: #ffffff; --input-text: #0f172a;
+      --shadow: rgba(15, 23, 42, 0.12);
+      --hist-bg: rgba(255, 255, 255, 0.96);
+      --header-bg: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      --ticket-ink: rgb(var(--accent));
+      --hist-accent: rgb(var(--accent));
+    }
+
+    /* 6. Gecə Rejimi (Dərin gecə lacivərdi-qara, aydın kontrast) */
+    [data-theme="night"] {
+      color-scheme: dark;
+      --accent: 99 102 241; --ok: 52 211 153;
+      --bg-color: #060813; --box-bg: rgba(12, 16, 32, 0.92); --border-color: #1e2647;
+      --text-color: #eef2ff; --info-bg: rgba(8, 11, 24, 0.9); --info-text: #94a3b8;
+      --btn-primary: #e0e7ff; --btn-primary-hover: #ffffff; --on-primary: #090d1f;
+      --btn-secondary: #334155; --btn-danger: #ef4444;
+      --header-text: #f8fafc; --input-bg: rgba(6, 9, 20, 0.95); --input-text: #eef2ff;
+      --hist-bg: rgba(12, 16, 32, 0.94);
+      --header-bg: linear-gradient(145deg, #090d1f 0%, #171e3d 100%);
     }
 
     body { transition: background-color .35s ease, color .35s ease; }
@@ -72,8 +116,16 @@
     /* CANLI ARXA PLAN LAYLARI */
     #theme-live-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .bg-layer { position: absolute; inset: 0; display: none; contain: layout paint; }
-    body:not([data-theme]) .bg-circuit, [data-theme="light"] .bg-circuit, [data-theme="dark"] .bg-circuit { display: block; }
+    body:not([data-theme]) .bg-circuit,
+    [data-theme="light"] .bg-circuit,
+    [data-theme="dark"] .bg-circuit,
+    [data-theme="day"] .bg-circuit,
+    [data-theme="night"] .bg-circuit { display: block; }
     [data-theme="newyear"] .bg-newyear { display: block; }
+    [data-theme="polyolive"] .bg-polyolive { display: block; }
+
+    [data-theme="day"] .bg-circuit { opacity: 0.35; }
+    [data-theme="night"] .bg-circuit { opacity: 0.65; }
 
     .bg-circuit g:nth-of-type(1) { stroke: rgb(var(--accent) / 0.13); }
     .bg-circuit g:nth-of-type(2) path:nth-child(odd)  { stroke: rgb(var(--accent) / 0.95); }
@@ -83,6 +135,16 @@
     .circuit-pulse.slow { stroke-dasharray: 22 240; animation-duration: 7.5s; animation-delay: -2s; }
     .circuit-pulse.fast { stroke-dasharray: 18 160; animation-duration: 4.2s; animation-delay: -1.1s; }
     @keyframes circuitFlow { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+
+    /* Zeytun Poliqon Arxa Planı */
+    .bg-polyolive {
+      background:
+        linear-gradient(135deg, rgba(143,166,41,0.22) 25%, transparent 25%) -28px 0,
+        linear-gradient(225deg, rgba(183,197,76,0.18) 25%, transparent 25%) -28px 0,
+        linear-gradient(315deg, rgba(110,130,28,0.22) 25%, transparent 25%),
+        linear-gradient(45deg, rgba(58,68,30,0.32) 25%, #14170c 25%);
+      background-size: 56px 56px;
+    }
 
     /* Yeni İl: 4 kənarda işıqlar, ortada yanıb-sönən ağac və qar */
     .ny-glow {
@@ -123,7 +185,6 @@
     @keyframes nyTwinkle { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1.25); } }
     @keyframes nyStarPulse { from { opacity: .35; transform: scale(.85); } to { opacity: 1; transform: scale(1.2); } }
     @keyframes nySnowFall { from { transform: translate(0, 0) rotate(0deg); opacity: 0; } 12% { opacity: .9; } 85% { opacity: .8; } to { transform: translate(26px, 760px) rotate(180deg); opacity: 0; } }
-    @keyframes newDotPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
 
     @media (prefers-reduced-motion: reduce) {
       #theme-live-bg *, #theme-live-bg *::before, #theme-live-bg *::after { animation: none !important; }
@@ -136,7 +197,7 @@
     * { box-sizing: border-box; }
     button, .tpl-btn, .tag-btn, .title-chip, .promo-code, .promo-refresh-btn, .copy-note-btn, .write-crm-btn, .write-portrait-btn { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
 
-    body { position: relative; width: 100%; min-width: 340px; overflow-x: hidden; margin: 0; padding: 12px; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-color); letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; background-color: var(--bg-color); }
+    body { position: relative; width: 100%; min-width: 340px; overflow-x: hidden; margin: 0; padding: 10px 10px 10px 48px; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-color); letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; background-color: var(--bg-color); }
     #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui { position: relative; z-index: 1; }
     h3, h4 { letter-spacing: 0.02em; text-transform: uppercase; font-size: 13.5px; }
 
@@ -154,6 +215,10 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @keyframes pulseRed { 0%, 100% { background: var(--btn-danger); } 50% { background: #8f322b; } }
     @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes newShinePulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.55), 0 0 22px rgb(var(--accent) / 0.35); transform: scale(1); }
+      50% { box-shadow: 0 0 22px rgba(239, 68, 68, 0.95), 0 0 34px rgb(var(--accent) / 0.65); transform: scale(1.015); }
+    }
 
     #alarm-banner { display: none; background: var(--btn-danger); color: #fff; padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 10px; animation: pulseRed 1.2s infinite; font-size: 13px; font-weight: 600; align-items: center; justify-content: space-between; text-align: left; }
 
@@ -162,7 +227,7 @@
       background-image: linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px);
       background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right;
       background-size: 12px 1.5px, 1.5px 12px; background-repeat: no-repeat;
-      border: 1px solid var(--border-color); border-radius: var(--r-md); padding: 16px;
+      border: 1px solid var(--border-color); border-radius: var(--r-md); padding: 15px;
       box-shadow: 0 6px 22px var(--shadow), inset 0 0 18px rgba(255, 255, 255, 0.02); backdrop-filter: blur(7px);
     }
 
@@ -170,7 +235,7 @@
     #setup-screen h3, #settings-ui h3, #plan-ui h3, #notes-ui h3, #schedule-ui h3, #whatsnew-ui h3 { margin-top: 0; color: var(--ticket-ink); font-weight: 700; text-shadow: 0 0 10px var(--cyber-glow); }
     #setup-screen p { color: var(--info-text); }
     .setup-input { width: 100%; padding: 11px 12px; font-size: 14px; margin-bottom: 11px; text-align: left; }
-    #save-manager-btn, .save-btn { width: 100%; padding: 11px; font-size: 13.5px; background: var(--btn-primary); color: var(--ticket-ink); border: 1px solid var(--cyber-line); border-radius: var(--r-sm); cursor: pointer; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 0 12px var(--cyber-glow); }
+    #save-manager-btn, .save-btn { width: 100%; padding: 11px; font-size: 13.5px; background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--cyber-line); border-radius: var(--r-sm); cursor: pointer; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 0 12px var(--cyber-glow); }
     #save-manager-btn:hover, .save-btn:hover { background: var(--btn-primary-hover); border-color: var(--ticket-accent); box-shadow: 0 0 18px var(--cyber-glow); }
     #setup-error-msg { font-size: 12px; color: var(--btn-danger); margin-top: 8px; font-weight: 600; min-height: 16px; }
 
@@ -180,9 +245,9 @@
     .set-group input[type="checkbox"] { width: auto; }
     .set-row { display: flex; gap: 8px; } .set-row .set-group { flex: 1; min-width: 0; }
     #settings-ui hr { border: 0; border-bottom: 1px solid var(--border-color) !important; margin: 16px 0 !important; }
-    .set-btns { display: flex; gap: 8px; position: sticky; bottom: 0; margin: 18px -16px -16px; padding: 12px 16px 16px; background: var(--bg-color); border-top: 1px solid var(--border-color); border-radius: 0 0 var(--r-md) var(--r-md); z-index: 3; }
+    .set-btns { display: flex; gap: 8px; position: sticky; bottom: 0; margin: 18px -15px -15px; padding: 12px 15px 15px; background: var(--bg-color); border-top: 1px solid var(--border-color); border-radius: 0 0 var(--r-md) var(--r-md); z-index: 3; }
     .set-btns button { flex: 1; padding: 10px; border-radius: var(--r-sm); cursor: pointer; font-weight: 600; font-size: 13px; }
-    #save-settings-btn { background: var(--btn-primary); color: var(--ticket-ink); border: 1px solid var(--cyber-line); }
+    #save-settings-btn { background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--cyber-line); }
     #save-settings-btn:hover { border-color: var(--ticket-accent); box-shadow: 0 0 14px var(--cyber-glow); }
     #close-settings-btn { background: transparent; color: var(--info-text); border: 1px solid var(--border-color); }
     #close-settings-btn:hover { color: var(--text-color); border-color: var(--info-text); }
@@ -191,91 +256,167 @@
     #settings-gate .gate-title { font-weight: 600; font-size: 12.5px; margin-bottom: 8px; }
     #settings-gate .gate-row { display: flex; gap: 6px; }
     #settings-gate input { flex: 1; padding: 8px 10px; }
-    #settings-gate button { padding: 8px 14px; border: 1px solid var(--cyber-line); border-radius: var(--r-sm); background: var(--btn-primary); color: var(--ticket-ink); font-weight: 600; cursor: pointer; }
+    #settings-gate button { padding: 8px 14px; border: 1px solid var(--cyber-line); border-radius: var(--r-sm); background: var(--btn-primary); color: var(--on-primary); font-weight: 600; cursor: pointer; }
     #gate-msg { font-size: 11.5px; margin-top: 6px; min-height: 14px; color: var(--btn-danger); }
 
     #main-ui { display: none; animation: fadeIn .2s ease; }
 
-    #header-bar { background: var(--header-bg); color: var(--header-text); border: 1px solid var(--cyber-line); border-radius: var(--r-md); padding: 14px 15px; margin-bottom: 10px; font-weight: 600; font-size: 13px; text-align: left; box-shadow: 0 6px 20px var(--shadow), inset 0 0 22px rgba(255, 255, 255, 0.03); backdrop-filter: blur(7px); }
-    .head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
-    .head-row > span:first-child { white-space: nowrap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--info-text); }
-    .head-row span.val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ticket-ink); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-shadow: 0 0 10px var(--cyber-glow); }
-    #client-name-input { flex-grow: 1; min-width: 0; padding: 6px 9px; font-size: 13px; border-radius: var(--r-sm); border: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.38); color: #fff; font-weight: 600; }
-    #client-name-input::placeholder { color: rgba(255, 255, 255, 0.35); font-weight: 400; }
-    #client-name-input:focus { border-color: var(--ticket-accent); background: rgba(0, 0, 0, 0.55); box-shadow: 0 0 10px var(--cyber-glow); }
-
-    .title-row { display: flex; align-items: center; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
-    .title-chip { padding: 3px 10px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.03); color: #d6d3cb; cursor: pointer; user-select: none; position: relative; display: inline-flex; align-items: center; gap: 4px; }
-    .title-chip:hover { border-color: var(--cyber-line); color: #fff; }
-    #settings-ui .title-chip { border-color: var(--border-color); background: var(--info-bg); color: var(--text-color); }
-    .title-chip.active { background: var(--cyber-glow); color: var(--ticket-ink); border-color: var(--ticket-accent); font-weight: 600; box-shadow: 0 0 10px var(--cyber-glow); }
-    .title-del-btn { font-size: 9px; opacity: .75; cursor: pointer; margin-left: 2px; }
-    .title-del-btn:hover { color: #ffb4b4; opacity: 1; }
-
-    /* TƏKMİLLƏŞDİRİLMİŞ NAVİQASİYA DOCK PANELİ */
-    #view-options {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-      padding: 6px;
-      background: var(--box-bg);
-      border: 1px solid var(--border-color);
-      border-radius: var(--r-md);
-      backdrop-filter: blur(7px);
-      box-shadow: 0 4px 14px var(--shadow);
-    }
-    .nav-dock-btn {
+    /* =====================================================
+       SOL TABBAR (HOVER + KLİKLƏ AÇILAN MENYU)
+       ===================================================== */
+    #left-tabbar {
+      position: fixed;
+      top: 10px;
+      left: 8px;
+      z-index: 25;
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
+    }
+    .tabbar-trigger {
+      width: 34px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--cyber-line);
+      background: var(--box-bg);
+      color: var(--ticket-ink);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-      padding: 7px 4px;
+      box-shadow: 0 4px 14px var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+    .tabbar-trigger:hover {
+      border-color: var(--ticket-accent);
+      background: var(--btn-primary-hover);
+      color: var(--on-primary);
+      box-shadow: 0 0 14px var(--cyber-glow);
+    }
+
+    .tabbar-drawer {
+      position: absolute;
+      top: 42px;
+      left: 0;
+      width: 158px;
+      padding: 6px;
+      border-radius: var(--r-md);
+      background: var(--box-bg);
+      border: 1px solid var(--cyber-line);
+      box-shadow: 0 12px 30px var(--shadow), 0 0 18px var(--cyber-glow);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-8px) scale(0.97);
+      pointer-events: none;
+      transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+    }
+    #left-tabbar:hover .tabbar-drawer,
+    #left-tabbar:focus-within .tabbar-drawer,
+    #left-tabbar.pinned .tabbar-drawer {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+      transition: opacity .18s ease, transform .18s ease;
+    }
+
+    .tabbar-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid transparent;
       background: var(--info-bg);
       color: var(--text-color);
-      border: 1px solid var(--border-color);
-      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .tabbar-item:hover {
+      border-color: var(--ticket-accent);
+      background: var(--btn-primary);
+      color: var(--on-primary);
+      transform: translateX(2px);
+    }
+    .tabbar-item .tb-ico { font-size: 13px; flex-shrink: 0; }
+    .tabbar-sep { height: 1px; background: var(--border-color); margin: 2px 0; }
+
+    /* =====================================================
+       ƏSAS EKRANIN ƏN ÜSTÜNDƏ PARLAYAN NEW BANNERİ
+       ===================================================== */
+    #top-new-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+      border-radius: var(--r-md);
+      border: 1px solid var(--ticket-accent);
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       position: relative;
-      min-width: 0;
+      box-shadow: 0 4px 16px var(--shadow);
     }
-    .nav-dock-btn .nav-ico { font-size: 15px; line-height: 1.1; }
-    .nav-dock-btn .nav-lbl { font-size: 10px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-    .nav-dock-btn:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); background: var(--btn-primary-hover); box-shadow: 0 0 12px var(--cyber-glow); transform: translateY(-1px); }
-    .nav-dock-btn:active { transform: translateY(0); }
+    #top-new-banner:hover {
+      border-color: var(--ticket-accent);
+      box-shadow: 0 0 18px var(--cyber-glow);
+    }
+    #top-new-banner .new-badge-pill {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--header-text);
+    }
+    #top-new-banner.has-new {
+      border-color: #ef4444;
+      background: linear-gradient(120deg, rgba(239, 68, 68, 0.28), rgba(245, 158, 11, 0.24), var(--header-bg));
+      animation: newShinePulse 1.5s infinite ease-in-out;
+    }
+    #top-new-banner.has-new .new-badge-pill {
+      background: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 10px #ef4444;
+    }
 
-    .nav-util-row {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-      padding-top: 4px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.08);
-    }
-    .nav-util-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 5px 6px;
-      font-size: 10.5px;
-      font-weight: 600;
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--info-text);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .nav-util-btn:hover { color: var(--ticket-ink); border-color: var(--ticket-accent); background: var(--btn-primary-hover); }
-
-    /* 🆕 YENİLİKLƏR (NEW) */
+    /* 🆕 YENİLİKLƏR PƏNCƏRƏSİ */
     #whatsnew-ui { text-align: left; }
     .wn-item { background: var(--info-bg); border: 1px solid var(--border-color); border-left: 3px solid var(--ticket-accent); border-radius: var(--r-sm); padding: 12px; margin-bottom: 10px; }
     .wn-ver { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ticket-ink); margin-bottom: 8px; }
     .wn-content { font-size: 12.5px; line-height: 1.6; color: var(--text-color); white-space: pre-wrap; word-break: break-word; }
-    #btn-open-whatsnew.has-new::after { content: ""; position: absolute; top: 4px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: newDotPulse 1.2s infinite; }
+
+    #header-bar { background: var(--header-bg); color: var(--header-text); border: 1px solid var(--cyber-line); border-radius: var(--r-md); padding: 13px 14px; margin-bottom: 10px; font-weight: 600; font-size: 13px; text-align: left; box-shadow: 0 6px 20px var(--shadow), inset 0 0 22px rgba(255, 255, 255, 0.03); backdrop-filter: blur(7px); }
+    .head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
+    .head-row > span:first-child { white-space: nowrap; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--info-text); }
+    .head-row span.val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ticket-ink); font-weight: 700; font-size: 15px; letter-spacing: .05em; text-shadow: 0 0 10px var(--cyber-glow); }
+    #client-name-input { flex-grow: 1; min-width: 0; padding: 6px 9px; font-size: 13px; border-radius: var(--r-sm); border: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.35); color: #fff; font-weight: 600; }
+    [data-theme="day"] #client-name-input { background: #ffffff; color: #0f172a; }
+    #client-name-input::placeholder { opacity: 0.45; font-weight: 400; }
+    #client-name-input:focus { border-color: var(--ticket-accent); box-shadow: 0 0 10px var(--cyber-glow); }
+
+    .title-row { display: flex; align-items: center; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+    .title-chip { padding: 3px 10px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border-color); background: rgba(255, 255, 255, 0.06); color: var(--header-text); cursor: pointer; user-select: none; position: relative; display: inline-flex; align-items: center; gap: 4px; }
+    .title-chip:hover { border-color: var(--cyber-line); }
+    #settings-ui .title-chip { border-color: var(--border-color); background: var(--info-bg); color: var(--text-color); }
+    .title-chip.active { background: var(--btn-primary); color: var(--on-primary); border-color: var(--ticket-accent); font-weight: 600; box-shadow: 0 0 10px var(--cyber-glow); }
+    .title-del-btn { font-size: 9px; opacity: .75; cursor: pointer; margin-left: 2px; }
+    .title-del-btn:hover { color: #ffb4b4; opacity: 1; }
 
     #breadcrumb { display: none; background: var(--info-bg); color: var(--ticket-ink); padding: 7px 11px; border-radius: var(--r-sm); font-size: 11.5px; margin-bottom: 10px; text-align: left; font-weight: 600; border: 1px solid var(--border-color); border-left: 3px solid var(--ticket-accent); }
     #next-status-banner { display: none; padding: 8px 11px; margin-bottom: 10px; background: var(--box-bg); border: 1px solid var(--cyber-line); border-left: 3px solid var(--ticket-accent); border-radius: var(--r-sm); font-size: 12.5px; text-align: left; box-shadow: 0 0 12px var(--cyber-glow); }
@@ -289,9 +430,10 @@
 
     .nav-btn-container { display: flex; gap: 8px; margin-bottom: 10px; }
     #back-btn, #reset-btn { padding: 8px; border-radius: var(--r-sm); font-weight: 600; flex-grow: 1; cursor: pointer; display: none; font-size: 12.5px; }
-    #back-btn { background: var(--btn-primary); color: var(--text-color); border: 1px solid var(--border-color); }
+    #back-btn { background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--border-color); }
     #back-btn:hover { border-color: var(--ticket-accent); }
     #reset-btn { background: rgba(201, 74, 66, 0.16); color: #ff8a80; border: 1px solid var(--btn-danger); }
+    [data-theme="day"] #reset-btn { color: #b91c1c; background: rgba(220, 38, 38, 0.1); }
     #reset-btn:hover { background: var(--btn-danger); color: #fff; }
 
     .step { display: none; animation: fadeIn .18s ease; }
@@ -307,7 +449,7 @@
       color: var(--on-primary) !important; border: 1px solid var(--border-color); border-radius: var(--r-sm);
       font-weight: 600; font-size: 13.5px; line-height: 1.25; letter-spacing: .03em; box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.02);
     }
-    button.opt-btn:hover, #step-action .opt-btn:hover, #btn-nolik:hover { background-color: var(--btn-primary-hover) !important; border-color: var(--ticket-accent); color: var(--ticket-ink) !important; box-shadow: 0 0 14px var(--cyber-glow), inset 0 0 14px var(--cyber-glow); }
+    button.opt-btn:hover, #step-action .opt-btn:hover, #btn-nolik:hover { background-color: var(--btn-primary-hover) !important; border-color: var(--ticket-accent); color: var(--on-primary) !important; box-shadow: 0 0 14px var(--cyber-glow), inset 0 0 14px var(--cyber-glow); }
     button.opt-btn:active { transform: translateY(1px); }
     #btn-nolik { border-color: var(--cyber-line); }
 
@@ -316,11 +458,11 @@
     .etiraz-tick-box:hover { background-color: rgba(255,255,255,0.06); }
     .etiraz-tick-square { width: 14px; height: 14px; border: 1.5px solid var(--info-text); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--ticket-ink); background: rgba(0, 0, 0, 0.35); pointer-events: none; }
     .etiraz-wrapper .etiraz-btn { flex: 1; width: auto; border: none; border-radius: 0; padding: 9px 8px; font-size: 12px; min-height: 38px; display: flex; align-items: center; justify-content: center; transform: none !important; box-shadow: none !important; }
-    .etiraz-wrapper.custom-obj .etiraz-btn { background-color: #212530 !important; padding-right: 22px; }
+    .etiraz-wrapper.custom-obj .etiraz-btn { padding-right: 22px; }
     .etiraz-wrapper.active { border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); }
-    .etiraz-wrapper.active .etiraz-btn { background-color: var(--cyber-glow) !important; color: var(--ticket-ink) !important; }
+    .etiraz-wrapper.active .etiraz-btn { background-color: var(--btn-primary-hover) !important; color: var(--on-primary) !important; }
     .etiraz-wrapper.active .etiraz-tick-box { background-color: var(--cyber-glow) !important; border-right-color: var(--ticket-accent); }
-    .etiraz-wrapper.active .etiraz-tick-square { background: var(--ticket-accent); color: #0b0c10; border-color: var(--ticket-accent); }
+    .etiraz-wrapper.active .etiraz-tick-square { background: var(--ticket-accent); color: var(--on-primary); border-color: var(--ticket-accent); }
     .del-etiraz-btn { position: absolute; right: 3px; top: 3px; background: rgba(0, 0, 0, 0.45); color: #fff; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; padding: 2px 5px; font-size: 10px; z-index: 2; }
     .del-etiraz-btn:hover { background: var(--btn-danger); }
 
@@ -352,16 +494,16 @@
 
     .template-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .tpl-btn { flex: 1; min-width: 88px; padding: 8px; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--info-bg); border: 1px solid var(--border-color); color: var(--text-color); border-radius: var(--r-sm); text-align: center; }
-    .tpl-btn:hover { background: var(--btn-primary-hover); color: var(--ticket-ink); border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); }
+    .tpl-btn:hover { background: var(--btn-primary-hover); color: var(--on-primary); border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); }
     .res-block { margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
     .res-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
 
     #crm-dates-info { margin-top: 12px; padding: 10px 11px; background: var(--info-bg); border: 1px solid var(--border-color); border-radius: var(--r-sm); font-size: 12px; text-align: left; display: none; line-height: 1.6; }
 
-    .small-icon-btn { background: var(--btn-primary); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: 600; margin-left: 5px; font-size: 13px; }
-    .small-icon-btn:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); }
+    .small-icon-btn { background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 5px 10px; cursor: pointer; font-weight: 600; margin-left: 5px; font-size: 13px; }
+    .small-icon-btn:hover { border-color: var(--ticket-accent); }
     .tag-btn { padding: 3px 8px; font-size: 11px; background: var(--info-bg); border: 1px solid var(--border-color); border-radius: 5px; cursor: pointer; font-weight: 600; color: var(--text-color); }
-    .tag-btn:hover { background: var(--btn-primary-hover); color: var(--ticket-ink); border-color: var(--ticket-accent); }
+    .tag-btn:hover { background: var(--btn-primary-hover); color: var(--on-primary); border-color: var(--ticket-accent); }
 
     .reminder-item { display: flex; align-items: center; justify-content: space-between; background: var(--info-bg); padding: 8px 10px; border-radius: var(--r-sm); font-size: 12px; border: 1px solid var(--border-color); gap: 8px; }
     .reminder-item input[type="time"] { padding: 3px 6px; border-radius: 5px; font-size: 12px; }
@@ -372,7 +514,7 @@
     .plan-summary-banner { background: var(--info-bg); border: 1px solid var(--cyber-line); border-radius: var(--r-sm); padding: 12px; margin-bottom: 12px; text-align: left; }
     .plan-card { background: var(--info-bg); border: 1px solid var(--border-color); border-radius: var(--r-sm); padding: 10px 11px; margin-bottom: 10px; text-align: left; }
     .plan-card.target-hit { border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); }
-    .plan-prog-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.07); border-radius: 99px; overflow: hidden; margin: 7px 0; }
+    .plan-prog-track { width: 100%; height: 6px; background: rgba(128, 128, 128, 0.18); border-radius: 99px; overflow: hidden; margin: 7px 0; }
     .plan-prog-bar { height: 100%; background: linear-gradient(90deg, var(--ticket-accent), var(--success-green)); border-radius: 99px; transition: width .35s ease; box-shadow: 0 0 8px var(--cyber-glow); }
     .plan-daily-badge { margin-top: 6px; padding: 5px 8px; border-radius: 5px; background: var(--promo-bg); border: 1px dashed var(--cyber-line); font-size: 11px; color: var(--text-color); display: flex; justify-content: space-between; align-items: center; }
     .plan-tier-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
@@ -399,17 +541,24 @@
     .sched-day-date { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--text-color); opacity: .85; }
     .sched-shift-pill { display: inline-block; padding: 4px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; font-weight: 700; letter-spacing: .02em; word-break: break-word; }
 
-    .shift-09 { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .shift-11 { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.42); }
-    .shift-13 { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
-    .shift-off { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px dashed rgba(148, 163, 184, 0.35); }
-    .shift-vac { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.42); }
-    .shift-sick { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .shift-09 { background: rgba(56, 189, 248, 0.16); color: #0284c7; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .shift-11 { background: rgba(168, 85, 247, 0.18); color: #9333ea; border: 1px solid rgba(168, 85, 247, 0.42); }
+    .shift-13 { background: rgba(245, 158, 11, 0.18); color: #d97706; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .shift-off { background: rgba(148, 163, 184, 0.14); color: #64748b; border: 1px dashed rgba(148, 163, 184, 0.4); }
+    .shift-vac { background: rgba(34, 197, 94, 0.16); color: #16a34a; border: 1px solid rgba(34, 197, 94, 0.42); }
+    .shift-sick { background: rgba(239, 68, 68, 0.18); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.45); }
     .shift-other { background: var(--cyber-glow); color: var(--ticket-ink); border: 1px solid var(--cyber-line); }
+
+    body:not([data-theme="day"]) .shift-09 { color: #7dd3fc; }
+    body:not([data-theme="day"]) .shift-11 { color: #d8b4fe; }
+    body:not([data-theme="day"]) .shift-13 { color: #fcd34d; }
+    body:not([data-theme="day"]) .shift-off { color: #94a3b8; }
+    body:not([data-theme="day"]) .shift-vac { color: #86efac; }
+    body:not([data-theme="day"]) .shift-sick { color: #fca5a5; }
 
     .sched-single-card { background: var(--promo-bg); border: 1px solid var(--ticket-accent); border-radius: var(--r-sm); padding: 12px; margin-bottom: 12px; box-shadow: 0 0 14px var(--cyber-glow); text-align: center; }
     .sched-team-day-list { background: var(--info-bg); border: 1px solid var(--border-color); border-radius: var(--r-sm); padding: 9px 10px; margin-bottom: 12px; max-height: 155px; overflow-y: auto; }
-    .sched-team-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 11.5px; gap: 6px; }
+    .sched-team-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(128,128,128,0.1); font-size: 11.5px; gap: 6px; }
     .sched-team-row:last-child { border-bottom: none; }
     .sched-team-row.me { color: var(--ticket-ink); font-weight: 700; }
 
@@ -440,19 +589,19 @@
     #nq-toast { display: none; margin-bottom: 10px; padding: 8px 10px; border-radius: var(--r-sm); font-size: 12px; font-weight: 600; text-align: center; border: 1px solid var(--border-color); }
     .nq-toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
     .nq-tool-btn { padding: 9px 6px; border: 1px solid var(--border-color); border-radius: var(--r-sm); font-size: 12px; font-weight: 600; cursor: pointer; color: var(--on-primary); background: var(--btn-primary); }
-    .nq-tool-btn:hover { background: var(--btn-primary-hover); border-color: var(--ticket-accent); color: var(--ticket-ink); box-shadow: 0 0 12px var(--cyber-glow); }
+    .nq-tool-btn:hover { background: var(--btn-primary-hover); border-color: var(--ticket-accent); color: var(--on-primary); box-shadow: 0 0 12px var(--cyber-glow); }
     .nq-btn-stop { background: rgba(201, 74, 66, 0.2); border-color: var(--btn-danger); color: #ffb4ae; display: none; }
     .nq-btn-stop:hover { background: var(--btn-danger); color: #fff; }
     .nq-manual-row { display: flex; gap: 6px; margin-bottom: 12px; }
     .nq-manual-row input { flex: 1; padding: 8px 10px; font-size: 12.5px; }
-    .nq-manual-row button { padding: 8px 13px; border: 1px solid var(--cyber-line); border-radius: var(--r-sm); background: var(--btn-primary); color: var(--ticket-ink); font-weight: 700; cursor: pointer; font-size: 15px; }
+    .nq-manual-row button { padding: 8px 13px; border: 1px solid var(--cyber-line); border-radius: var(--r-sm); background: var(--btn-primary); color: var(--on-primary); font-weight: 700; cursor: pointer; font-size: 15px; }
     .nq-manual-row button:hover { border-color: var(--ticket-accent); box-shadow: 0 0 10px var(--cyber-glow); }
     .nq-folder-manager { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 7px; gap: 6px; }
     .nq-folder-bar { display: flex; gap: 5px; overflow-x: auto; flex-grow: 1; padding-bottom: 4px; }
     .nq-folder-bar::-webkit-scrollbar { height: 5px; }
     .nq-folder-bar::-webkit-scrollbar-thumb { background: var(--cyber-line); border-radius: 10px; }
     .nq-folder-tab { padding: 4px 11px; font-size: 11.5px; font-weight: 600; cursor: pointer; border-radius: 5px; background: var(--info-bg); border: 1px solid var(--border-color); color: var(--info-text); white-space: nowrap; }
-    .nq-folder-tab.active { background: var(--cyber-glow); color: var(--ticket-ink); border-color: var(--ticket-accent); box-shadow: 0 0 8px var(--cyber-glow); }
+    .nq-folder-tab.active { background: var(--btn-primary); color: var(--on-primary); border-color: var(--ticket-accent); box-shadow: 0 0 8px var(--cyber-glow); }
     .nq-folder-actions { display: flex; gap: 3px; border-left: 1px solid var(--border-color); padding-left: 6px; }
     .nq-icon-btn { border: none; background: transparent; cursor: pointer; font-size: 13px; padding: 3px 5px; border-radius: 5px; }
     .nq-icon-btn:hover { background: var(--info-bg); }
@@ -466,6 +615,7 @@
     .nq-note-btn { border: 1px solid var(--border-color); background: var(--box-bg); cursor: pointer; font-size: 12px; padding: 4px 7px; border-radius: 5px; }
     .nq-note-btn:hover { border-color: var(--ticket-accent); }
     #nq-clear-all { width: 100%; margin-top: 10px; padding: 9px; background: rgba(201, 74, 66, 0.1); color: #ff8a80; border: 1px dashed var(--btn-danger); border-radius: var(--r-sm); cursor: pointer; font-weight: 600; font-size: 12px; }
+    [data-theme="day"] #nq-clear-all { color: #b91c1c; }
     #nq-clear-all:hover { background: rgba(201, 74, 66, 0.22); border-style: solid; }
 
     /* PERFORMANS */
@@ -482,7 +632,7 @@
     .perf-lbl { font-size: 9.5px; color: var(--info-text); margin-top: 4px; line-height: 1.25; }
 
     /* SCREENSAVER (5 saniyə maus kənarda qaldıqda) */
-    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui {
+    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui, #left-tabbar {
       transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
     }
     body:not(:hover):not(:focus-within) #main-ui,
@@ -490,7 +640,8 @@
     body:not(:hover):not(:focus-within) #plan-ui,
     body:not(:hover):not(:focus-within) #notes-ui,
     body:not(:hover):not(:focus-within) #schedule-ui,
-    body:not(:hover):not(:focus-within) #whatsnew-ui {
+    body:not(:hover):not(:focus-within) #whatsnew-ui,
+    body:not(:hover):not(:focus-within) #left-tabbar {
       opacity: 0;
       transform: scale(0.985);
       pointer-events: none;
@@ -500,7 +651,7 @@
 </head>
 <body>
 
-  <!-- 3 CANLI TEMA ARXA PLANI -->
+  <!-- CANLI TEMA ARXA PLANLARI -->
   <div id="theme-live-bg" aria-hidden="true">
     <div class="bg-layer bg-circuit">
       <svg width="100%" height="100%" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice">
@@ -518,6 +669,8 @@
         <g><circle cx="58" cy="166" r="2.2"/><circle cx="126" cy="113" r="2"/><circle cx="166" cy="200" r="2.2"/><circle cx="320" cy="138" r="2"/><circle cx="340" cy="214" r="2.2"/><circle cx="202" cy="376" r="2.2"/></g>
       </svg>
     </div>
+
+    <div class="bg-layer bg-polyolive"></div>
 
     <div class="bg-layer bg-newyear">
       <div class="ny-glow"></div>
@@ -551,9 +704,7 @@
           <polygon points="120,42 58,132 182,132" fill="#0d4a36" stroke="#10b981" stroke-opacity="0.35"/>
           <polygon points="120,96 42,202 198,202" fill="#0a3d2d" stroke="#10b981" stroke-opacity="0.35"/>
           <polygon points="120,154 24,272 216,272" fill="#083326" stroke="#10b981" stroke-opacity="0.35"/>
-          <!-- Zirvə Ulduzu -->
           <polygon class="ny-tree-star" points="120,12 125,24 138,24 127,32 131,44 120,37 109,44 113,32 102,24 115,24" fill="#fbbf24"/>
-          <!-- Ağacın Yanıb-Sönən İşıqları -->
           <circle class="ny-orn" cx="120" cy="80" r="4.5" fill="#ef4444"/>
           <circle class="ny-orn d1" cx="96" cy="112" r="4" fill="#fbbf24"/>
           <circle class="ny-orn d2" cx="144" cy="114" r="4" fill="#38bdf8"/>
@@ -567,9 +718,7 @@
           <circle class="ny-orn d1" cx="174" cy="252" r="5" fill="#10b981"/>
         </svg>
       </div>
-    </div>
 
-      <!-- Qar və Ulduzlar -->
       <span class="ny-star" style="top:14%; left:14%;">✦</span>
       <span class="ny-star" style="top:24%; left:86%; animation-delay:-1.1s;">✦</span>
       <span class="ny-star" style="top:58%; left:9%; animation-delay:-2.2s;">✧</span>
@@ -582,6 +731,21 @@
       <span class="ny-snow flake" style="left:82%; animation-duration:10.8s; animation-delay:-1.7s;">❄</span>
       <span class="ny-snow" style="left:92%; animation-duration:7.9s; animation-delay:-0.8s;"></span>
     </div>
+  </div>
+
+  <!-- SOL TABBAR (HOVER + KLİKLƏ AÇILAN) -->
+  <nav id="left-tabbar" aria-label="Sürətli bölmələr">
+    <button type="button" id="btn-tabbar-toggle" class="tabbar-trigger" title="Menyunu aç / bağla">☰</button>
+    <div id="left-tabbar-drawer" class="tabbar-drawer">
+      <button type="button" id="btn-open-plan" class="tabbar-item"><span class="tb-ico">🎯</span><span>Plan</span></button>
+      <button type="button" id="btn-open-schedule" class="tabbar-item"><span class="tb-ico">📅</span><span>Qrafik</span></button>
+      <button type="button" id="btn-open-notes" class="tabbar-item"><span class="tb-ico">📋</span><span>Qeydlər</span></button>
+      <div class="tabbar-sep"></div>
+      <button type="button" id="btn-clear-cache-main" class="tabbar-item"><span class="tb-ico">🧹</span><span>Yenilə</span></button>
+      <button type="button" id="btn-side" class="tabbar-item"><span class="tb-ico">◨</span><span>Yan Panel</span></button>
+      <button type="button" id="btn-open-settings" class="tabbar-item"><span class="tb-ico">⚙</span><span>Ayarlar</span></button>
+    </div>
+  </nav>
   
   <!-- BİRDƏFƏLİK ŞİFRƏ + AD QEYDİYYATI EKRANI -->
   <div id="setup-screen">
@@ -612,6 +776,9 @@
           <option value="light">⚡ Qrafit Elektron</option>
           <option value="dark">🌑 Dərin Qara Elektron</option>
           <option value="newyear">🎄 Yeni İl</option>
+          <option value="polyolive">🫒 Zeytun Poliqon</option>
+          <option value="day">☀️ Gündüz Rejimi</option>
+          <option value="night">🌙 Gecə Rejimi</option>
         </select>
       </div>
     </div>
@@ -843,6 +1010,12 @@
 
   <!-- ƏSAS EKRAN -->
   <div id="main-ui">
+    <!-- ƏN ÜST PARLAYAN NEW DÜYMƏSİ -->
+    <button type="button" id="top-new-banner" title="Son yeniliklərə bax">
+      <span>🆕 YENİLİKLƏR (NEW)</span>
+      <span id="top-new-badge" class="new-badge-pill">Bax</span>
+    </button>
+
     <div id="alarm-banner">
       <div>⏰ <span id="alarm-banner-text"></span></div>
       <button id="btn-stop-alarm" style="background:#fff; color:var(--btn-danger); border:none; padding:4px 10px; border-radius:6px; font-weight:bold; cursor:pointer;">Dayandır</button>
@@ -870,27 +1043,6 @@
       <div id="add-title-box" style="display:none; margin-top:6px;">
         <input type="text" id="new-title-input" placeholder="Məs: müəllim" style="padding:4px 7px; font-size:11px; border-radius:5px; width:70%;">
         <button id="btn-save-new-title" class="small-icon-btn" style="padding:4px 8px; font-size:11px;">Əlavə et</button>
-      </div>
-    </div>
-    
-    <!-- TƏKMİLLƏŞDİRİLMİŞ NAVİQASİYA PANELİ -->
-    <div id="view-options">
-      <button type="button" id="btn-open-plan" class="nav-dock-btn" title="Aylıq Plan və Salary">
-        <span class="nav-ico">🎯</span><span class="nav-lbl">Plan</span>
-      </button>
-      <button type="button" id="btn-open-schedule" class="nav-dock-btn" title="Aylıq İş Qrafiki">
-        <span class="nav-ico">📅</span><span class="nav-lbl">Qrafik</span>
-      </button>
-      <button type="button" id="btn-open-notes" class="nav-dock-btn" title="ID Qeydləri və Status Yoxlanışı">
-        <span class="nav-ico">📋</span><span class="nav-lbl">Qeydlər</span>
-      </button>
-      <button type="button" id="btn-open-whatsnew" class="nav-dock-btn" title="Son yeniliklər">
-        <span class="nav-ico">🆕</span><span class="nav-lbl">NEW</span>
-      </button>
-      <div class="nav-util-row">
-        <button type="button" id="btn-clear-cache-main" class="nav-util-btn" title="Sheets keşini yenilə">🧹 Yenilə</button>
-        <button type="button" id="btn-side" class="nav-util-btn" title="Yan paneldə aç">◨ Yan Panel</button>
-        <button type="button" id="btn-open-settings" class="nav-util-btn" title="Tənzimləmələr">⚙ Ayarlar</button>
       </div>
     </div>
     
@@ -932,7 +1084,7 @@
           <b style="font-size:13.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--ticket-ink);" data-i18n="step_obj_title">Etirazı Seçin</b>
           <div>
             <button id="btn-custom-etiraz" class="small-icon-btn" title="Şablon əlavə et">+</button>
-            <button id="btn-skip-etiraz" class="small-icon-btn" title="Davam et" style="border-color:var(--ticket-accent); color:var(--ticket-ink);">➔</button>
+            <button id="btn-skip-etiraz" class="small-icon-btn" title="Davam et" style="border-color:var(--ticket-accent); color:var(--on-primary);">➔</button>
           </div>
         </div>
         <div id="custom-etiraz-box" style="display:none; margin-bottom:14px; text-align:left;">
