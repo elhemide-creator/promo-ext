@@ -1,4 +1,5 @@
 const WHATSNEW_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1979995188&single=true&output=csv";
+const FEEDBACK_SERVER_URL = "https://script.google.com/a/macros/talkwus.com/s/AKfycbynkcH9bv51waM7SmM-35bZPbpo_lzFD0tzcxRLaAF6_StS2ZsQ_3ucqOG9wG0orXy9/exec";
 const KEY_SERVER_URL = "https://script.google.com/a/macros/talkwus.com/s/AKfycbxiWbmtxfABWQMPmvxzPNvz6taCMxgOk8bGHb3B5eoZ15fJAO7EwNnxkOIqh173PTwm/exec";
 const noAnswer2ksLink = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1499584795&single=true&output=csv";
 const SCHEDULE_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1647272262&single=true&output=csv";
@@ -90,7 +91,7 @@ function applyTheme(theme) {
 }
 
 function hideAllSubScreens() {
-  ["main-ui", "settings-ui", "plan-ui", "notes-ui", "schedule-ui", "whatsnew-ui"].forEach(id => {
+  ["main-ui", "settings-ui", "plan-ui", "notes-ui", "schedule-ui", "whatsnew-ui", "feedback-ui"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
@@ -2616,47 +2617,58 @@ async function promonuGetir() {
 }
 
 // ============================================================
-// 🆕 YENİLİKLƏR (NEW) MODULU — Google Sheets A2 xanasından
+// 🆕 YENİLİKLƏR (NEW) MODULU — A2 (Update) + B2 (Dövr edən elan)
 // ============================================================
 let cachedWhatsNewText = "";
+let cachedUrgentB2Text = "";
 
-async function fetchWhatsNewA2() {
+async function fetchWhatsNewSheetData() {
   const freshUrl = `${WHATSNEW_CSV_URL}&_t=${Date.now()}`;
   const csv = await fetchCsv(freshUrl);
   delete csvCache[freshUrl];
   const matrix = parseCsvMatrix(csv);
   const a2 = (matrix && matrix[1] && matrix[1][0] !== undefined) ? String(matrix[1][0]).trim() : "";
+  const b2 = (matrix && matrix[1] && matrix[1][1] !== undefined) ? String(matrix[1][1]).replace(/\s+/g, " ").trim() : "";
   cachedWhatsNewText = a2;
-  return a2;
+  cachedUrgentB2Text = b2;
+  return { a2, b2 };
+}
+
+function applyTopNewBannerState(a2Text, b2Text, hasUnreadA2) {
+  const banner = document.getElementById("top-new-banner");
+  const badge = document.getElementById("top-new-badge");
+  const marqueeEl = document.getElementById("top-new-marquee-text");
+  if (!banner) return;
+
+  const hasB2 = Boolean(b2Text);
+  banner.classList.toggle("has-b2", hasB2);
+  banner.classList.toggle("has-new", Boolean(hasUnreadA2 || hasB2));
+
+  if (marqueeEl) {
+    marqueeEl.textContent = hasB2 ? `⚡ ${b2Text}` : "";
+  }
+  if (badge) {
+    if (hasB2) badge.textContent = "VACİB";
+    else badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
+  }
 }
 
 async function checkWhatsNewBadge() {
-  const banner = document.getElementById("top-new-banner");
-  const badge = document.getElementById("top-new-badge");
-  if (!banner) return;
   try {
-    const text = await fetchWhatsNewA2();
-    if (!text) {
-      banner.classList.remove("has-new");
-      if (badge) badge.textContent = "Bax";
+    const { a2, b2 } = await fetchWhatsNewSheetData();
+    if (!a2) {
+      applyTopNewBannerState("", b2, false);
       return;
     }
     chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
-      if (!chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== text)) {
-        banner.classList.add("has-new");
-        if (badge) badge.textContent = "YENİ!";
-      } else {
-        banner.classList.remove("has-new");
-        if (badge) badge.textContent = "Bax";
-      }
+      const unread = !chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== a2);
+      applyTopNewBannerState(a2, b2, unread);
     });
   } catch (e) {}
 }
 
 async function openWhatsNewUI(forceRefresh = false) {
   closeLeftTabbar();
-  const banner = document.getElementById("top-new-banner");
-  const badge = document.getElementById("top-new-badge");
   const ui = document.getElementById("whatsnew-ui");
   const listEl = document.getElementById("whatsnew-list");
   if (!ui || !listEl) return;
@@ -2666,18 +2678,26 @@ async function openWhatsNewUI(forceRefresh = false) {
   listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
 
   try {
-    const text = await fetchWhatsNewA2();
-    if (banner) banner.classList.remove("has-new");
-    if (badge) badge.textContent = "Bax";
-    if (text) {
-      try { chrome.storage.local.set({ lastSeenWhatsNew: text }); } catch (e) {}
-      listEl.innerHTML = `<div class="wn-item">
-        <div class="wn-ver"><span>📢 Son Yeniləmə Məlumatı</span></div>
-        <div class="wn-content">${escapeHtml(text)}</div>
-      </div>`;
-    } else {
-      listEl.innerHTML = `<div class="info-box">Hazırda yeni yeniləmə qeydi yoxdur.</div>`;
+    const { a2, b2 } = await fetchWhatsNewSheetData();
+    if (a2) {
+      try { chrome.storage.local.set({ lastSeenWhatsNew: a2 }); } catch (e) {}
     }
+    applyTopNewBannerState(a2, b2, false);
+
+    let html = "";
+    if (b2) {
+      html += `<div class="wn-item" style="border-left-color:#ef4444;">
+        <div class="wn-ver"><span style="color:#fca5a5;">⚡ Müdiriyyətdən Vacib Məlumat (B2)</span></div>
+        <div class="wn-content">${escapeHtml(b2)}</div>
+      </div>`;
+    }
+    if (a2) {
+      html += `<div class="wn-item">
+        <div class="wn-ver"><span>📢 Son Yeniləmə Məlumatı (A2)</span></div>
+        <div class="wn-content">${escapeHtml(a2)}</div>
+      </div>`;
+    }
+    listEl.innerHTML = html || `<div class="info-box">Hazırda yeni yeniləmə qeydi yoxdur.</div>`;
   } catch (err) {
     listEl.innerHTML = `<div class="info-box" style="color:var(--btn-danger);">❌ Yüklənmədi: ${escapeHtml(err.message)}</div>`;
   }
@@ -2696,3 +2716,76 @@ if (btnCloseWhatsNew) btnCloseWhatsNew.addEventListener("click", () => {
   document.getElementById("whatsnew-ui").style.display = "none";
   document.getElementById("main-ui").style.display = "block";
 });
+
+// ============================================================
+// 💬 FEEDBACK MODULU — Update Sheet-də A5-dən aşağıya yazır
+// ============================================================
+const btnOpenFeedback = document.getElementById("btn-open-feedback");
+if (btnOpenFeedback) {
+  btnOpenFeedback.addEventListener("click", () => {
+    closeLeftTabbar();
+    hideAllSubScreens();
+    const fbUi = document.getElementById("feedback-ui");
+    const prevInp = document.getElementById("feedback-user-preview");
+    const msgEl = document.getElementById("feedback-status-msg");
+    if (prevInp) prevInp.value = managerName || "Naməlum istifadəçi";
+    if (msgEl) msgEl.textContent = "";
+    if (fbUi) fbUi.style.display = "block";
+  });
+}
+
+const btnCloseFeedback = document.getElementById("close-feedback-btn");
+if (btnCloseFeedback) {
+  btnCloseFeedback.addEventListener("click", () => {
+    document.getElementById("feedback-ui").style.display = "none";
+    document.getElementById("main-ui").style.display = "block";
+  });
+}
+
+const btnSendFeedback = document.getElementById("btn-send-feedback");
+if (btnSendFeedback) {
+  btnSendFeedback.addEventListener("click", async () => {
+    const ta = document.getElementById("feedback-textarea");
+    const msgEl = document.getElementById("feedback-status-msg");
+    const text = ta ? ta.value.trim() : "";
+    if (!text) {
+      if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "⚠️ Zəhmət olmasa feedback mətni yazın."; }
+      return;
+    }
+    if (!FEEDBACK_SERVER_URL) {
+      if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "❌ Feedback server URL hələ təyin edilməyib."; }
+      return;
+    }
+
+    const now = new Date();
+    const stamp = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    const userLabel = managerName || "İstifadəçi";
+    const entry = `${userLabel} [${stamp}]: ${text}`;
+
+    btnSendFeedback.disabled = true;
+    if (msgEl) { msgEl.style.color = "var(--ticket-ink)"; msgEl.textContent = "⏳ Göndərilir..."; }
+
+    try {
+      const resp = await fetch(FEEDBACK_SERVER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "submitFeedback",
+          user: userLabel,
+          timestamp: stamp,
+          feedback: text,
+          entry,
+          startRow: 5,
+          column: "A"
+        })
+      });
+      if (!resp.ok) throw new Error("Server status " + resp.status);
+      if (ta) ta.value = "";
+      if (msgEl) { msgEl.style.color = "var(--success-green)"; msgEl.textContent = "✅ Feedback göndərildi (A5-dən aşağı qeyd olundu)."; }
+    } catch (err) {
+      if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "❌ Göndərilmədi: " + err.message; }
+    } finally {
+      btnSendFeedback.disabled = false;
+    }
+  });
+}
