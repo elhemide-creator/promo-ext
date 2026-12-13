@@ -196,7 +196,7 @@
     button, .tpl-btn, .tag-btn, .title-chip, .promo-code, .promo-refresh-btn, .copy-note-btn, .write-crm-btn, .write-portrait-btn { transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .12s ease; }
 
     body { position: relative; width: 100%; min-width: 340px; overflow-x: hidden; margin: 0; padding: 10px; text-align: center; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-size: 13px; line-height: 1.45; font-variant-numeric: tabular-nums; color: var(--text-color); letter-spacing: 0.01em; -webkit-font-smoothing: antialiased; background-color: var(--bg-color); }
-    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui { position: relative; z-index: 1; }
+    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #feedback-ui, #main-ui { position: relative; z-index: 1; }
     h3, h4 { letter-spacing: 0.02em; text-transform: uppercase; font-size: 13.5px; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
@@ -217,10 +217,14 @@
       0%, 100% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.5), 0 0 18px rgb(var(--accent) / 0.3); }
       50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.9), 0 0 28px rgb(var(--accent) / 0.55); }
     }
+    @keyframes marqueeLeft {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
 
     #alarm-banner { display: none; background: var(--btn-danger); color: #fff; padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 10px; animation: pulseRed 1.2s infinite; font-size: 13px; font-weight: 600; align-items: center; justify-content: space-between; text-align: left; }
 
-    .step, #result-box, #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #daily-perf-card, #reminders-section {
+    .step, #result-box, #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #feedback-ui, #daily-perf-card, #reminders-section {
       position: relative; background-color: var(--box-bg);
       background-image: linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to bottom, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to right, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to left, var(--ticket-accent) 10px, transparent 10px), linear-gradient(to top, var(--ticket-accent) 10px, transparent 10px);
       background-position: top left, top left, top right, top right, bottom left, bottom left, bottom right, bottom right;
@@ -229,8 +233,8 @@
       box-shadow: 0 6px 22px var(--shadow), inset 0 0 18px rgba(255, 255, 255, 0.02); backdrop-filter: blur(7px);
     }
 
-    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui { display: none; margin-top: 4px; animation: fadeIn .2s ease; }
-    #setup-screen h3, #settings-ui h3, #plan-ui h3, #notes-ui h3, #schedule-ui h3, #whatsnew-ui h3 { margin-top: 0; color: var(--ticket-ink); font-weight: 700; text-shadow: 0 0 10px var(--cyber-glow); }
+    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #feedback-ui { display: none; margin-top: 4px; animation: fadeIn .2s ease; }
+    #setup-screen h3, #settings-ui h3, #plan-ui h3, #notes-ui h3, #schedule-ui h3, #whatsnew-ui h3, #feedback-ui h3 { margin-top: 0; color: var(--ticket-ink); font-weight: 700; text-shadow: 0 0 10px var(--cyber-glow); }
     #setup-screen p { color: var(--info-text); }
     .setup-input { width: 100%; padding: 11px 12px; font-size: 14px; margin-bottom: 11px; text-align: left; }
     #save-manager-btn, .save-btn { width: 100%; padding: 11px; font-size: 13.5px; background: var(--btn-primary); color: var(--on-primary); border: 1px solid var(--cyber-line); border-radius: var(--r-sm); cursor: pointer; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 0 12px var(--cyber-glow); }
@@ -260,7 +264,7 @@
     #main-ui { display: none; animation: fadeIn .2s ease; }
 
     /* =====================================================
-       ÜST SƏTİR: SOLDA AÇILAN TABBAR + KİÇİK NEW DÜYMƏSİ
+       ÜST SƏTİR: SOLDA AÇILAN TABBAR + SOLA DÖVR EDƏN NEW
        ===================================================== */
     .top-bar-row {
       display: flex;
@@ -301,7 +305,7 @@
       position: absolute;
       top: 35px;
       left: 0;
-      width: 152px;
+      width: 158px;
       padding: 5px;
       border-radius: var(--r-md);
       background: var(--box-bg);
@@ -350,11 +354,12 @@
     .tabbar-item .tb-ico { font-size: 12px; flex-shrink: 0; }
     .tabbar-sep { height: 1px; background: var(--border-color); margin: 2px 0; }
 
-    /* KİÇİK VƏ PARLAYAN NEW DÜYMƏSİ */
+    /* SOLA DÖVR EDƏN MƏTN İLƏ NEW DÜYMƏSİ */
     #top-new-banner {
       flex: 1;
+      min-width: 0;
       height: 30px;
-      padding: 0 10px;
+      padding: 0 8px;
       border-radius: 7px;
       border: 1px solid var(--cyber-line);
       background: var(--box-bg);
@@ -364,8 +369,8 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: space-between;
       gap: 6px;
+      overflow: hidden;
       box-shadow: 0 3px 10px var(--shadow);
       backdrop-filter: blur(8px);
     }
@@ -373,7 +378,39 @@
       border-color: var(--ticket-accent);
       color: var(--ticket-ink);
     }
+    .new-fixed-tag {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+    .new-marquee-viewport {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+      height: 20px;
+      display: flex;
+      align-items: center;
+    }
+    .new-marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      padding-left: 100%;
+      animation: marqueeLeft 11s linear infinite;
+    }
+    #top-new-banner:not(.has-b2) .new-marquee-viewport {
+      display: none;
+    }
+    #top-new-banner:not(.has-b2) {
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
     #top-new-banner .new-badge-pill {
+      flex-shrink: 0;
       padding: 1px 6px;
       border-radius: 99px;
       font-size: 9.5px;
@@ -398,6 +435,10 @@
     .wn-item { background: var(--info-bg); border: 1px solid var(--border-color); border-left: 3px solid var(--ticket-accent); border-radius: var(--r-sm); padding: 11px; margin-bottom: 10px; }
     .wn-ver { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--ticket-ink); margin-bottom: 6px; }
     .wn-content { font-size: 12px; line-height: 1.55; color: var(--text-color); white-space: pre-wrap; word-break: break-word; }
+
+    /* 💬 FEEDBACK PƏNCƏRƏSİ */
+    #feedback-ui { text-align: left; }
+    #feedback-status-msg { margin-top: 8px; font-size: 12px; font-weight: 600; min-height: 16px; }
 
     #header-bar { background: var(--header-bg); color: var(--header-text); border: 1px solid var(--cyber-line); border-radius: var(--r-md); padding: 12px 13px; margin-bottom: 10px; font-weight: 600; font-size: 13px; text-align: left; box-shadow: 0 6px 20px var(--shadow), inset 0 0 22px rgba(255, 255, 255, 0.03); backdrop-filter: blur(7px); }
     .head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px; }
@@ -630,7 +671,7 @@
     .perf-lbl { font-size: 9.5px; color: var(--info-text); margin-top: 4px; line-height: 1.25; }
 
     /* SCREENSAVER (5 saniyə maus kənarda qaldıqda) */
-    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #main-ui, .top-bar-row {
+    #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #feedback-ui, #main-ui, .top-bar-row {
       transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
     }
     body:not(:hover):not(:focus-within) #main-ui,
@@ -639,6 +680,7 @@
     body:not(:hover):not(:focus-within) #notes-ui,
     body:not(:hover):not(:focus-within) #schedule-ui,
     body:not(:hover):not(:focus-within) #whatsnew-ui,
+    body:not(:hover):not(:focus-within) #feedback-ui,
     body:not(:hover):not(:focus-within) .top-bar-row {
       opacity: 0;
       transform: scale(0.985);
@@ -990,6 +1032,24 @@
     <div id="whatsnew-list"></div>
   </div>
 
+  <!-- 💬 FEEDBACK PƏNCƏRƏSİ -->
+  <div id="feedback-ui">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:14px;">💬 Feedback</h3>
+      <button type="button" id="close-feedback-btn" class="small-icon-btn" style="border-color:var(--btn-danger); color:#ff8a80; font-size:11px; padding:4px 8px; margin-left:0;">✖</button>
+    </div>
+    <div class="set-group">
+      <label for="feedback-user-preview">Göndərən istifadəçi:</label>
+      <input type="text" id="feedback-user-preview" readonly style="opacity:0.85;">
+    </div>
+    <div class="set-group">
+      <label for="feedback-textarea">Təklif, irad və ya rəyiniz (Update Sheet-də A5-dən aşağı yazılır):</label>
+      <textarea id="feedback-textarea" rows="4" placeholder="Fikrinizi yazın..." style="resize:vertical;"></textarea>
+    </div>
+    <button type="button" id="btn-send-feedback" class="save-btn">Göndər</button>
+    <div id="feedback-status-msg"></div>
+  </div>
+
   <!-- ƏSAS EKRAN -->
   <div id="main-ui">
     <div class="top-bar-row">
@@ -999,6 +1059,7 @@
           <button type="button" id="btn-open-plan" class="tabbar-item"><span class="tb-ico">🎯</span><span>Plan</span></button>
           <button type="button" id="btn-open-schedule" class="tabbar-item"><span class="tb-ico">📅</span><span>Qrafik</span></button>
           <button type="button" id="btn-open-notes" class="tabbar-item"><span class="tb-ico">📋</span><span>Qeydlər</span></button>
+          <button type="button" id="btn-open-feedback" class="tabbar-item"><span class="tb-ico">💬</span><span>Feedback</span></button>
           <div class="tabbar-sep"></div>
           <button type="button" id="btn-clear-cache-main" class="tabbar-item"><span class="tb-ico">🧹</span><span>Yenilə</span></button>
           <button type="button" id="btn-side" class="tabbar-item"><span class="tb-ico">◨</span><span>Yan Panel</span></button>
@@ -1006,8 +1067,11 @@
         </div>
       </nav>
 
-      <button type="button" id="top-new-banner" title="Son yeniliklərə bax">
-        <span>🆕 NEW</span>
+      <button type="button" id="top-new-banner" title="Son yeniliklər və vacib elanlar">
+        <span class="new-fixed-tag">🆕 NEW</span>
+        <span class="new-marquee-viewport">
+          <span id="top-new-marquee-text" class="new-marquee-track"></span>
+        </span>
         <span id="top-new-badge" class="new-badge-pill">Bax</span>
       </button>
     </div>
