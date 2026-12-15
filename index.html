@@ -2,7 +2,7 @@
 <html lang="az">
 <head>
   <meta charset="UTF-8">
-  <title>PromoOxuyucu</title>
+  <title>Reyting & Panel</title>
   <style>
     /* =========================================================================
        🎨 TEMA DƏYİŞƏNLƏRİ
@@ -191,7 +191,6 @@
        📐 ÜMUMİ DÜZƏN
        ========================================================================= */
     * { box-sizing: border-box; }
-
     html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--page-bg); }
 
     body {
@@ -199,7 +198,7 @@
       width: 100%;
       min-height: 100vh;
       margin: 0;
-      padding: 10px 12px 76px 12px;
+      padding: 10px 12px 80px 12px;
       background-color: var(--bg-color);
       background-image:
         radial-gradient(circle at 12% 0%, var(--page-glow-1), transparent 45%),
@@ -246,7 +245,7 @@
     }
 
     /* =========================================================================
-       🔝 ÜST BAR: BAŞLIQ + KİÇİK NEW + YAN PANEL
+       🔝 ÜST BAR: 🏆 REYTİNG + KİÇİK NEW + YAN PANEL
        ========================================================================= */
     #top-bar {
       display: flex;
@@ -260,20 +259,37 @@
       border-radius: 10px;
       box-shadow: 0 2px 8px var(--shadow);
     }
-    .brand-title {
-      font-size: 13.5px;
+    #btn-open-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--cyber-line);
+      background: linear-gradient(135deg, var(--info-bg), var(--box-bg));
+      color: var(--ticket-ink);
+      font-size: 12px;
       font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      letter-spacing: -0.2px;
+      cursor: pointer;
       white-space: nowrap;
+      transition: all 0.18s ease;
     }
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 5px;
+    #btn-open-rating:hover {
+      border-color: var(--ticket-accent);
+      background: var(--btn-primary);
+      color: var(--on-primary);
+      transform: translateY(-1px);
     }
+    #top-rank-pill {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--hist-accent);
+      color: #ffffff;
+      display: none;
+    }
+    .top-actions { display: flex; align-items: center; gap: 5px; }
     #top-new-banner {
       display: inline-flex;
       align-items: center;
@@ -323,46 +339,7 @@
     #btn-side:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); }
 
     /* =========================================================================
-       🖐️ ƏSAS EKRANDA SÜRÜŞDÜRÜLƏ BİLƏN BÖLMƏLƏR
-       ========================================================================= */
-    .draggable-section {
-      position: relative;
-      padding-right: 20px;
-      margin-bottom: 8px;
-      border-radius: 10px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-    .drag-handle-edge {
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      font-size: 11px;
-      color: var(--info-text);
-      opacity: 0.45;
-      border-radius: 0 8px 8px 0;
-      user-select: none;
-      transition: opacity 0.15s, background 0.15s, color 0.15s;
-    }
-    .draggable-section:hover .drag-handle-edge {
-      opacity: 0.95;
-      background: rgba(128, 128, 128, 0.10);
-      color: var(--ticket-ink);
-    }
-    .drag-handle-edge:active { cursor: grabbing; }
-    .draggable-section.dragging { opacity: 0.5; transform: scale(0.99); }
-    .draggable-section.drag-over {
-      outline: 2px dashed var(--ticket-accent);
-      outline-offset: 2px;
-    }
-
-    /* =========================================================================
-       ✦ ALT ORTADA BƏRKİDİLMİŞ DAİRƏVİ MENYU (HƏR EKRANDA AKTİV)
+       ✦ ALT ORTADA BƏRKİDİLMİŞ DAİRƏVİ MENYU (7 DÜYMƏ)
        ========================================================================= */
     #bottom-radial-dock {
       position: fixed;
@@ -388,7 +365,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
       position: relative;
       z-index: 2;
     }
@@ -411,12 +388,12 @@
       top: 0;
       transform: translate(-50%, -50%) scale(0.3);
       opacity: 0;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 999px;
       border: 1px solid var(--cyber-line);
       background: var(--box-bg);
       color: var(--text-color);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
       white-space: nowrap;
       cursor: pointer;
@@ -429,13 +406,14 @@
       border-color: var(--btn-primary);
     }
 
-    /* Yarım-dairəvi açılma koordinatları (6 düymə) */
-    #radial-ring-menu.open .r-pos-1 { opacity: 1; transform: translate(calc(-50% - 102px), calc(-50% - 18px)) scale(1); }
-    #radial-ring-menu.open .r-pos-2 { opacity: 1; transform: translate(calc(-50% - 82px),  calc(-50% - 62px)) scale(1); }
-    #radial-ring-menu.open .r-pos-3 { opacity: 1; transform: translate(calc(-50% - 30px),  calc(-50% - 92px)) scale(1); }
-    #radial-ring-menu.open .r-pos-4 { opacity: 1; transform: translate(calc(-50% + 36px),  calc(-50% - 92px)) scale(1); }
-    #radial-ring-menu.open .r-pos-5 { opacity: 1; transform: translate(calc(-50% + 86px),  calc(-50% - 62px)) scale(1); }
-    #radial-ring-menu.open .r-pos-6 { opacity: 1; transform: translate(calc(-50% + 104px), calc(-50% - 18px)) scale(1); }
+    /* Yarım-dairəvi açılma koordinatları (7 düymə) */
+    #radial-ring-menu.open .r-pos-1 { opacity: 1; transform: translate(calc(-50% - 110px), calc(-50% - 14px)) scale(1); }
+    #radial-ring-menu.open .r-pos-2 { opacity: 1; transform: translate(calc(-50% - 94px),  calc(-50% - 56px)) scale(1); }
+    #radial-ring-menu.open .r-pos-3 { opacity: 1; transform: translate(calc(-50% - 54px),  calc(-50% - 90px)) scale(1); }
+    #radial-ring-menu.open .r-pos-4 { opacity: 1; transform: translate(calc(-50% + 0px),   calc(-50% - 104px)) scale(1); }
+    #radial-ring-menu.open .r-pos-5 { opacity: 1; transform: translate(calc(-50% + 56px),  calc(-50% - 90px)) scale(1); }
+    #radial-ring-menu.open .r-pos-6 { opacity: 1; transform: translate(calc(-50% + 96px),  calc(-50% - 56px)) scale(1); }
+    #radial-ring-menu.open .r-pos-7 { opacity: 1; transform: translate(calc(-50% + 112px), calc(-50% - 14px)) scale(1); }
 
     /* =========================================================================
        🧩 KARTLAR VƏ ƏSAS ELEMENTLƏR
@@ -453,6 +431,7 @@
       border-radius: 10px;
       padding: 9px 10px;
       box-shadow: 0 2px 6px var(--shadow);
+      margin-bottom: 8px;
     }
 
     .info-box {
@@ -463,6 +442,7 @@
       border-radius: 8px;
       border: 1px solid var(--border-color);
       line-height: 1.45;
+      margin-bottom: 8px;
     }
     .license-id { font-weight: 800; color: var(--text-color); }
     .copy-id-inline-btn {
@@ -477,15 +457,15 @@
     }
     .copy-id-inline-btn:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); }
 
-    .vip-stats-grid { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .vip-stats-grid { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
     .vip-stat-card { background: var(--box-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 6px 8px; }
     .vip-stat-label { font-size: 9.5px; color: var(--info-text); line-height: 1.25; margin-bottom: 2px; }
     .vip-stat-val { font-size: 11.5px; font-weight: 800; color: var(--text-color); word-break: break-word; }
     .vip-stat-val.accent { color: var(--hist-accent); }
 
-    .next-status-banner { display: none; font-size: 11px; font-weight: 600; padding: 6px 9px; border-radius: 7px; background: var(--hist-bg); border: 1px solid var(--hist-border); color: var(--text-color); margin-top: 6px; }
-    #crm-dates-info { display: none; font-size: 11px; background: var(--hist-bg); border: 1px solid var(--hist-border); padding: 7px 9px; border-radius: 8px; line-height: 1.4; }
-    #vip-alert { display: none; background: var(--vip-bg); color: var(--vip-text); border: 1px solid var(--vip-text); padding: 9px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; }
+    .next-status-banner { display: none; font-size: 11px; font-weight: 600; padding: 6px 9px; border-radius: 7px; background: var(--hist-bg); border: 1px solid var(--hist-border); color: var(--text-color); margin-bottom: 8px; }
+    #crm-dates-info { display: none; font-size: 11px; background: var(--hist-bg); border: 1px solid var(--hist-border); padding: 7px 9px; border-radius: 8px; line-height: 1.4; margin-bottom: 8px; }
+    #vip-alert { display: none; background: var(--vip-bg); color: var(--vip-text); border: 1px solid var(--vip-text); padding: 9px; border-radius: 8px; font-weight: 700; text-align: center; font-size: 12px; margin-bottom: 8px; }
 
     .client-input-box { margin-bottom: 6px; }
     .client-input-box label { display: block; font-size: 10.5px; font-weight: 700; margin-bottom: 3px; color: var(--info-text); }
@@ -572,8 +552,89 @@
     .perf-card-val.up { color: var(--success-green); }
     .perf-card-val.down { color: var(--btn-danger); }
 
+    /* =========================================================================
+       🏆 REYTİNG & 📚 MƏLUMAT EKRANLARI
+       ========================================================================= */
+    #rating-ui, #info-ui, #schedule-ui, #notes-ui, #plan-ui, #whatsnew-ui, #feedback-ui, #settings-ui { display: none; }
+
+    .rating-record-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(47, 111, 94, 0.12));
+      border: 1px solid var(--hist-accent);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+    .rating-shift-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .rating-shift-tab {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--box-bg);
+      color: var(--text-color);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rating-shift-tab.active {
+      background: var(--btn-primary);
+      color: var(--on-primary);
+      border-color: var(--btn-primary);
+    }
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--box-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      font-size: 11.5px;
+    }
+    .rating-row.me {
+      border-color: var(--ticket-accent);
+      background: var(--info-bg);
+      box-shadow: 0 0 0 1px var(--cyber-line);
+    }
+    .rating-rank { font-size: 13px; font-weight: 900; min-width: 24px; text-align: center; }
+    .rating-name { flex: 1; font-weight: 700; word-break: break-word; }
+    .rating-meta { text-align: right; font-size: 10.5px; line-height: 1.3; }
+    .rating-count-badge { font-size: 12px; font-weight: 900; color: var(--ticket-ink); }
+    .rating-speed-txt { font-size: 10px; color: var(--info-text); }
+
+    .info-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--box-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+    .info-link-title { font-size: 12px; font-weight: 700; color: var(--text-color); word-break: break-word; }
+    .info-link-url { font-size: 10px; color: var(--info-text); word-break: break-all; margin-top: 2px; }
+    .info-open-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--cyber-line);
+      background: var(--btn-primary);
+      color: var(--on-primary);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
     /* QRAFİK, QEYDLƏR, PLAN, YENİLİKLƏR, FEEDBACK, TƏNZİMLƏMƏLƏR */
-    #schedule-ui, #notes-ui, #plan-ui, #whatsnew-ui, #feedback-ui, #settings-ui { display: none; }
     .sched-top-bar, .nq-top-bar, .plan-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; }
     .sched-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 7px; }
     .sched-ctrl-box { background: var(--box-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 5px 7px; }
@@ -688,9 +749,12 @@
     </div>
   </div>
 
-  <!-- ÜST BAR: BAŞLIQ + KİÇİK NEW + YAN PANEL -->
+  <!-- ÜST BAR: 🏆 REYTİNG + KİÇİK NEW + YAN PANEL -->
   <header id="top-bar">
-    <div class="brand-title">💎 PromoOxuyucu</div>
+    <button type="button" id="btn-open-rating" title="Gündəlik Reyting cədvəli">
+      <span>🏆 Reyting</span>
+      <span id="top-rank-pill"></span>
+    </button>
     <div class="top-actions">
       <button type="button" id="top-new-banner" title="Yeniliklər">
         <span>🆕 NEW</span>
@@ -717,170 +781,187 @@
       <button id="btn-stop-alarm" class="small-icon-btn" style="background:#fff; color:#d93829;">Susdur</button>
     </div>
 
-    <div class="draggable-section" id="sec-id-status">
-      <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
-        <div>
-          <span data-i18n="license">License / ID:</span>
-          <span id="license-display" class="license-id" style="cursor:pointer;" title="Xatırlatma əlavə etmək üçün klikləyin">Axtarılır...</span>
-          <span id="status-display" style="font-size:11px; opacity:0.85;"></span>
-        </div>
-        <button type="button" id="btn-copy-header-id" class="copy-id-inline-btn" style="display:none;" title="ID rəqəmlərini kopyala və CRM-də axtar">📋 ID</button>
+    <div class="info-box" style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+      <div>
+        <span data-i18n="license">License / ID:</span>
+        <span id="license-display" class="license-id" style="cursor:pointer;" title="Xatırlatma əlavə etmək üçün klikləyin">Axtarılır...</span>
+        <span id="status-display" style="font-size:11px; opacity:0.85;"></span>
       </div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
+      <button type="button" id="btn-copy-header-id" class="copy-id-inline-btn" style="display:none;" title="ID rəqəmlərini kopyala və CRM-də axtar">📋 ID</button>
     </div>
 
-    <div class="draggable-section" id="sec-vip-stats">
-      <div id="vip-stats-grid" class="vip-stats-grid"></div>
-      <div id="next-status-banner" class="next-status-banner"></div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
-    </div>
+    <div id="vip-stats-grid" class="vip-stats-grid"></div>
+    <div id="next-status-banner" class="next-status-banner"></div>
+    <div id="crm-dates-info"></div>
 
-    <div class="draggable-section" id="sec-crm-dates">
-      <div id="crm-dates-info"></div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
-    </div>
-
-    <div class="draggable-section" id="sec-client-greeting">
-      <div class="card-surface">
-        <div class="client-input-box">
-          <label for="client-name-input" data-i18n="client">Müştəri:</label>
-          <input type="text" id="client-name-input" placeholder="Ad Soyad">
-        </div>
-        <div class="title-selector-row" id="title-chips-container"></div>
-        <button class="small-icon-btn" id="btn-add-title" style="background:var(--btn-secondary);">+ Xitab əlavə et</button>
-        <div id="add-title-box">
-          <input type="text" id="new-title-input" placeholder="Yeni xitab (məs: müəllim)">
-          <button id="btn-save-new-title">Əlavə et</button>
-        </div>
+    <div class="card-surface">
+      <div class="client-input-box">
+        <label for="client-name-input" data-i18n="client">Müştəri:</label>
+        <input type="text" id="client-name-input" placeholder="Ad Soyad">
       </div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
+      <div class="title-selector-row" id="title-chips-container"></div>
+      <button class="small-icon-btn" id="btn-add-title" style="background:var(--btn-secondary);">+ Xitab əlavə et</button>
+      <div id="add-title-box">
+        <input type="text" id="new-title-input" placeholder="Yeni xitab (məs: müəllim)">
+        <button id="btn-save-new-title">Əlavə et</button>
+      </div>
     </div>
 
-    <div class="draggable-section" id="sec-steps">
-      <div id="vip-alert" style="margin-bottom:8px;">⚠️ VIP BASE müştəridir! Təklif verilmir.</div>
-      <div class="card-surface" id="steps-container">
-        <div id="breadcrumb"></div>
+    <div id="vip-alert">⚠️ VIP BASE müştəridir! Təklif verilmir.</div>
 
-        <div id="step1" class="step active">
-          <h3 data-i18n="step1_title">Mərhələ 1: Seçim edin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn s1-btn" id="btn-1ks" data-val="1ks">1 ks</button>
-            <button class="opt-btn s1-btn" id="btn-2ks" data-val="2ks">2 ks</button>
-            <button class="opt-btn s1-btn" id="btn-3ks" data-val="3ks">3 ks</button>
-            <button class="opt-btn s1-btn" id="btn-nolik" data-val="nolik">Nolik</button>
-          </div>
-        </div>
+    <div class="card-surface" id="steps-container">
+      <div id="breadcrumb"></div>
 
-        <div id="step-action" class="step">
-          <h3>Əməliyyat növünü seçin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn action-type-btn" data-val="Aktivləşdirmə">⚡ Aktivləşdirmə</button>
-            <button class="opt-btn action-type-btn" data-val="Xatırlatma">🔔 Xatırlatma</button>
-            <button class="opt-btn action-type-btn" data-val="Uzatma">⏳ Uzatma</button>
-            <button class="opt-btn action-type-btn" data-val="İmtina">🚫 İmtina</button>
-            <button class="opt-btn full-width" id="btn-2ks-no-answer" style="display:none; background:var(--btn-secondary);">📵 Zəngə cavab vermədi</button>
-          </div>
-        </div>
-
-        <div id="step-2ks-noanswer-games" class="step">
-          <h3 data-i18n="select_game">Oyun Seçin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn noanswer-game-btn" data-col="1">Oyun 1</button>
-            <button class="opt-btn noanswer-game-btn" data-col="2">Oyun 2</button>
-            <button class="opt-btn noanswer-game-btn" data-col="3">Oyun 3</button>
-            <button class="opt-btn noanswer-game-btn" data-col="4">Oyun 4</button>
-            <button class="opt-btn noanswer-game-btn" data-col="5">Oyun 5</button>
-            <button class="opt-btn noanswer-game-btn" data-col="6">Oyun 6</button>
-          </div>
-        </div>
-
-        <div id="step-etiraz" class="step">
-          <h3 data-i18n="step_obj_title">Etirazı Seçin</h3>
-          <button class="opt-btn" id="btn-skip-etiraz" style="margin-bottom:6px; background:var(--btn-secondary);" data-i18n="skip_obj">✖ Etirazsız davam et</button>
-          <button class="opt-btn" id="btn-custom-etiraz" style="margin-bottom:6px; background:#3b6978;" data-i18n="create_tmpl">+ Öz şablonunu yarat</button>
-          <span class="clear-link" id="clear-custom-etiraz" style="display:none;" data-i18n="clear_tmpl">Yaratdığım şablonları sil</span>
-          <div id="custom-etiraz-box">
-            <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px;" data-i18n="type_obj">Etirazınızı yazın:</label>
-            <input type="text" id="custom-etiraz-input" placeholder="Məs: Bonus istəmir">
-            <button class="opt-btn" id="btn-custom-etiraz-davam" style="padding:6px;" data-i18n="save_continue">Yadda saxla və Davam et ➔</button>
-          </div>
-          <div class="etiraz-grid" id="etiraz-list"></div>
-        </div>
-
-        <div id="step2" class="step">
-          <h3 data-i18n="step2_title">Bölmə seçin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn s2-btn" data-val="kazino" data-i18n="casino">Kazino</button>
-            <button class="opt-btn s2-btn" data-val="idman" data-i18n="sport">İdman</button>
-          </div>
-        </div>
-
-        <div id="step-nolik-cat" class="step">
-          <h3>Nolik kateqoriyasını seçin</h3>
-          <div id="nolik-auto-days-hint" class="info-box" style="font-size:11px; margin-bottom:7px;"></div>
-          <div class="btn-grid">
-            <button class="opt-btn nolik-cat-btn" data-cat="regular">Regular</button>
-            <button class="opt-btn nolik-cat-btn" data-cat="previp">PreVIP / ExVIP</button>
-          </div>
-        </div>
-
-        <div id="step-nolik" class="step">
-          <h3 data-i18n="nolik_title">Nolik: Müddət seçin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn nolik-btn" data-val="7gun" data-i18n="7days">7-14 gün</button>
-            <button class="opt-btn nolik-btn" data-val="14gun" data-i18n="14days">14+ gün</button>
-          </div>
-        </div>
-
-        <div id="step-nolik-games" class="step">
-          <h3 data-i18n="select_game">Oyun Seçin</h3>
-          <div class="btn-grid">
-            <button class="opt-btn game-btn" id="btn-game1">Oyun 1</button>
-            <button class="opt-btn game-btn" id="btn-game2">Oyun 2</button>
-          </div>
-        </div>
-
-        <div id="result-box"></div>
-
-        <div class="nav-controls">
-          <button id="back-btn" data-i18n="back">⬅ Geri</button>
-          <button id="reset-btn" data-i18n="reset">🔄 Başla</button>
+      <div id="step1" class="step active">
+        <h3 data-i18n="step1_title">Mərhələ 1: Seçim edin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn s1-btn" id="btn-1ks" data-val="1ks">1 ks</button>
+          <button class="opt-btn s1-btn" id="btn-2ks" data-val="2ks">2 ks</button>
+          <button class="opt-btn s1-btn" id="btn-3ks" data-val="3ks">3 ks</button>
+          <button class="opt-btn s1-btn" id="btn-nolik" data-val="nolik">Nolik</button>
         </div>
       </div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
-    </div>
 
-    <div class="draggable-section" id="sec-reminders">
-      <div id="reminders-section" class="card-surface">
-        <div style="font-size:11px; font-weight:700; margin-bottom:5px; color:var(--info-text);">⏰ Xatırlatmalar:</div>
-        <div id="reminders-list"></div>
-      </div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
-    </div>
-
-    <div class="draggable-section" id="sec-daily-perf">
-      <div id="daily-perf-section" class="card-surface">
-        <div class="perf-header-row">
-          <span class="perf-title">📊 Gündəlik Baxılan ID-lər</span>
-          <span id="perf-today-date" class="perf-date-badge"></span>
-        </div>
-        <div class="perf-grid">
-          <div class="perf-card">
-            <div class="perf-card-label">Bu gün</div>
-            <div id="perf-today-count" class="perf-card-val">0</div>
-          </div>
-          <div class="perf-card">
-            <div class="perf-card-label">Orta göstərici</div>
-            <div id="perf-avg-count" class="perf-card-val">0</div>
-          </div>
-          <div class="perf-card">
-            <div class="perf-card-label">Ortaya görə fərq</div>
-            <div id="perf-diff-pct" class="perf-card-val">—</div>
-          </div>
+      <div id="step-action" class="step">
+        <h3>Əməliyyat növünü seçin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn action-type-btn" data-val="Aktivləşdirmə">⚡ Aktivləşdirmə</button>
+          <button class="opt-btn action-type-btn" data-val="Xatırlatma">🔔 Xatırlatma</button>
+          <button class="opt-btn action-type-btn" data-val="Uzatma">⏳ Uzatma</button>
+          <button class="opt-btn action-type-btn" data-val="İmtina">🚫 İmtina</button>
+          <button class="opt-btn full-width" id="btn-2ks-no-answer" style="display:none; background:var(--btn-secondary);">📵 Zəngə cavab vermədi</button>
         </div>
       </div>
-      <span class="drag-handle-edge" draggable="true" title="Yerini dəyişmək üçün sürüşdürün">⋮⋮</span>
+
+      <div id="step-2ks-noanswer-games" class="step">
+        <h3 data-i18n="select_game">Oyun Seçin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn noanswer-game-btn" data-col="1">Oyun 1</button>
+          <button class="opt-btn noanswer-game-btn" data-col="2">Oyun 2</button>
+          <button class="opt-btn noanswer-game-btn" data-col="3">Oyun 3</button>
+          <button class="opt-btn noanswer-game-btn" data-col="4">Oyun 4</button>
+          <button class="opt-btn noanswer-game-btn" data-col="5">Oyun 5</button>
+          <button class="opt-btn noanswer-game-btn" data-col="6">Oyun 6</button>
+        </div>
+      </div>
+
+      <div id="step-etiraz" class="step">
+        <h3 data-i18n="step_obj_title">Etirazı Seçin</h3>
+        <button class="opt-btn" id="btn-skip-etiraz" style="margin-bottom:6px; background:var(--btn-secondary);" data-i18n="skip_obj">✖ Etirazsız davam et</button>
+        <button class="opt-btn" id="btn-custom-etiraz" style="margin-bottom:6px; background:#3b6978;" data-i18n="create_tmpl">+ Öz şablonunu yarat</button>
+        <span class="clear-link" id="clear-custom-etiraz" style="display:none;" data-i18n="clear_tmpl">Yaratdığım şablonları sil</span>
+        <div id="custom-etiraz-box">
+          <label style="font-size:11px; font-weight:bold; display:block; margin-bottom:4px;" data-i18n="type_obj">Etirazınızı yazın:</label>
+          <input type="text" id="custom-etiraz-input" placeholder="Məs: Bonus istəmir">
+          <button class="opt-btn" id="btn-custom-etiraz-davam" style="padding:6px;" data-i18n="save_continue">Yadda saxla və Davam et ➔</button>
+        </div>
+        <div class="etiraz-grid" id="etiraz-list"></div>
+      </div>
+
+      <div id="step2" class="step">
+        <h3 data-i18n="step2_title">Bölmə seçin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn s2-btn" data-val="kazino" data-i18n="casino">Kazino</button>
+          <button class="opt-btn s2-btn" data-val="idman" data-i18n="sport">İdman</button>
+        </div>
+      </div>
+
+      <div id="step-nolik-cat" class="step">
+        <h3>Nolik kateqoriyasını seçin</h3>
+        <div id="nolik-auto-days-hint" class="info-box" style="font-size:11px; margin-bottom:7px;"></div>
+        <div class="btn-grid">
+          <button class="opt-btn nolik-cat-btn" data-cat="regular">Regular</button>
+          <button class="opt-btn nolik-cat-btn" data-cat="previp">PreVIP / ExVIP</button>
+        </div>
+      </div>
+
+      <div id="step-nolik" class="step">
+        <h3 data-i18n="nolik_title">Nolik: Müddət seçin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn nolik-btn" data-val="7gun" data-i18n="7days">7-14 gün</button>
+          <button class="opt-btn nolik-btn" data-val="14gun" data-i18n="14days">14+ gün</button>
+        </div>
+      </div>
+
+      <div id="step-nolik-games" class="step">
+        <h3 data-i18n="select_game">Oyun Seçin</h3>
+        <div class="btn-grid">
+          <button class="opt-btn game-btn" id="btn-game1">Oyun 1</button>
+          <button class="opt-btn game-btn" id="btn-game2">Oyun 2</button>
+        </div>
+      </div>
+
+      <div id="result-box"></div>
+
+      <div class="nav-controls">
+        <button id="back-btn" data-i18n="back">⬅ Geri</button>
+        <button id="reset-btn" data-i18n="reset">🔄 Başla</button>
+      </div>
     </div>
+
+    <div id="reminders-section" class="card-surface">
+      <div style="font-size:11px; font-weight:700; margin-bottom:5px; color:var(--info-text);">⏰ Xatırlatmalar:</div>
+      <div id="reminders-list"></div>
+    </div>
+
+    <div id="daily-perf-section" class="card-surface">
+      <div class="perf-header-row">
+        <span class="perf-title">📊 Gündəlik Baxılan ID-lər</span>
+        <span id="perf-today-date" class="perf-date-badge"></span>
+      </div>
+      <div class="perf-grid">
+        <div class="perf-card">
+          <div class="perf-card-label">Bu gün</div>
+          <div id="perf-today-count" class="perf-card-val">0</div>
+        </div>
+        <div class="perf-card">
+          <div class="perf-card-label">Orta göstərici</div>
+          <div id="perf-avg-count" class="perf-card-val">0</div>
+        </div>
+        <div class="perf-card">
+          <div class="perf-card-label">Ortaya görə fərq</div>
+          <div id="perf-diff-pct" class="perf-card-val">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🏆 REYTİNG EKRANI -->
+  <div id="rating-ui">
+    <div class="header-top">
+      <h2>🏆 Gündəlik Reyting</h2>
+      <div style="display:flex; gap:5px;">
+        <button id="btn-refresh-rating" class="small-icon-btn" style="background:var(--btn-primary);" title="Yenilə">🔄</button>
+        <button id="close-rating-btn" class="small-icon-btn" data-i18n="close">Bağla</button>
+      </div>
+    </div>
+    <div id="rating-record-box" class="rating-record-card" style="display:none;"></div>
+    <div id="rating-shift-tabs" class="rating-shift-tabs"></div>
+    <div id="rating-list-box"></div>
+  </div>
+
+  <!-- 📚 MƏLUMAT EKRANI (I5:J100) -->
+  <div id="info-ui">
+    <div class="header-top">
+      <h2>📚 Məlumat & Linklər</h2>
+      <div style="display:flex; gap:5px;">
+        <button id="btn-refresh-info" class="small-icon-btn" style="background:var(--btn-primary);" title="Yenilə">🔄</button>
+        <button id="close-info-btn" class="small-icon-btn" data-i18n="close">Bağla</button>
+      </div>
+    </div>
+    <div class="card-surface">
+      <div class="set-group" style="margin-bottom:6px;">
+        <label for="info-title-input">Məlumatın adı:</label>
+        <input type="text" id="info-title-input" placeholder="Məs: VIP Qaydalar cədvəli">
+      </div>
+      <div class="set-group" style="margin-bottom:7px;">
+        <label for="info-link-input">Link:</label>
+        <input type="text" id="info-link-input" placeholder="https://...">
+      </div>
+      <button type="button" id="btn-add-info" class="opt-btn" style="padding:7px;">➕ Əlavə et</button>
+      <div id="info-status-msg" style="font-size:11px; font-weight:700; margin-top:6px;"></div>
+    </div>
+    <div id="info-list-box"></div>
   </div>
 
   <!-- AYLİQ İŞ QRAFİKİ EKRANI -->
@@ -1156,15 +1237,16 @@
     <button id="save-settings-btn" class="opt-btn" data-i18n="save">Yadda Saxla</button>
   </div>
 
-  <!-- ALT ORTADA BƏRKİDİLMİŞ DAİRƏVİ MENYU (PLAN, QRAFİK, QEYDLƏR, FEEDBACK, AYARLAR, YENİLƏ) -->
+  <!-- ALT ORTADA BƏRKİDİLMİŞ DAİRƏVİ MENYU (7 DÜYMƏ) -->
   <div id="bottom-radial-dock">
     <div id="radial-ring-menu">
       <button type="button" id="btn-open-plan" class="radial-item-btn r-pos-1">🎯 Plan</button>
       <button type="button" id="btn-open-schedule" class="radial-item-btn r-pos-2">📅 Qrafik</button>
       <button type="button" id="btn-open-notes" class="radial-item-btn r-pos-3">📋 Qeydlər</button>
-      <button type="button" id="btn-open-feedback" class="radial-item-btn r-pos-4">💬 Feedback</button>
-      <button type="button" id="btn-open-settings" class="radial-item-btn r-pos-5">⚙️ Ayarlar</button>
-      <button type="button" id="btn-clear-cache-main" class="radial-item-btn r-pos-6">🔄 Yenilə</button>
+      <button type="button" id="btn-open-info" class="radial-item-btn r-pos-4">📚 Məlumat</button>
+      <button type="button" id="btn-open-feedback" class="radial-item-btn r-pos-5">💬 Feedback</button>
+      <button type="button" id="btn-open-settings" class="radial-item-btn r-pos-6">⚙️ Ayarlar</button>
+      <button type="button" id="btn-clear-cache-main" class="radial-item-btn r-pos-7">🔄 Yenilə</button>
     </div>
     <button type="button" id="radial-center-btn" title="Menyunu aç / bağla">＋</button>
   </div>
