@@ -2426,13 +2426,15 @@ document.querySelectorAll(".nolik-btn").forEach(btn => {
   btn.addEventListener("click", async (e) => { await executeNolikFlow(secim.nolikCat || "regular", e.currentTarget.getAttribute("data-val")); });
 });
 
-function buildTemplateControlsHtml(fillFn, escFn) {
+function buildTemplateControlsHtml(fillFnSms, fillFnMsg, escFn) {
   const altUrl = globalLinks.alt || "http://bert.p784up529.com/";
+  const fnSms = fillFnSms || fillFnMsg;
+  const fnMsg = fillFnMsg || fillFnSms;
   return `<div class="alt-link-row"><label title="İşarələndikdə mesajlarda alternativ link göndərilir"><input type="checkbox" class="alt-link-chk"><span>🔗 Alternativ link</span></label></div>
     <div class="template-btns">
-      <button class="tpl-btn" data-channel="SMS" data-text="${escFn(fillFn(globalTemplates.sms || defaultTplSms, globalLinks.sms))}" data-text-alt="${escFn(fillFn(globalTemplates.sms || defaultTplSms, altUrl))}">📱 SMS</button>
-      <button class="tpl-btn" data-channel="WhatsApp" data-text="${escFn(fillFn(globalTemplates.wa || defaultTplWa, globalLinks.wa))}" data-text-alt="${escFn(fillFn(globalTemplates.wa || defaultTplWa, altUrl))}">💬 WA</button>
-      <button class="tpl-btn" data-channel="Email" data-text="${escFn(fillFn(globalTemplates.email || defaultTplEmail, globalLinks.email))}" data-text-alt="${escFn(fillFn(globalTemplates.email || defaultTplEmail, altUrl))}">📧 Email</button>
+      <button class="tpl-btn" data-channel="SMS" data-text="${escFn(fnSms(globalTemplates.sms || defaultTplSms, globalLinks.sms))}" data-text-alt="${escFn(fnSms(globalTemplates.sms || defaultTplSms, altUrl))}">📱 SMS</button>
+      <button class="tpl-btn" data-channel="WhatsApp" data-text="${escFn(fnMsg(globalTemplates.wa || defaultTplWa, globalLinks.wa))}" data-text-alt="${escFn(fnMsg(globalTemplates.wa || defaultTplWa, altUrl))}">💬 WA</button>
+      <button class="tpl-btn" data-channel="Email" data-text="${escFn(fnMsg(globalTemplates.email || defaultTplEmail, globalLinks.email))}" data-text-alt="${escFn(fnMsg(globalTemplates.email || defaultTplEmail, altUrl))}">📧 Email</button>
     </div>`;
 }
 
@@ -2463,12 +2465,11 @@ function render2ksNoAnswerResultBlock(gameName, promo, promoPool, foundAmount, f
   const wager = "50", cashout = "10", md = "24 saat";
   const infoHtml = `<b>Oyun:</b> ${escapeHtml(gameName)} &nbsp;|&nbsp; <b>FS:</b> ${escapeHtml(fsCount)} FS<br><b>Depozit:</b> ${escapeHtml(foundAmount)} AZN &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Müddət:</b> ${md}`;
   const etirazText = (Array.isArray(secim.etiraz) && secim.etiraz.length > 0) ? secim.etiraz.join(", ") : "";
-  const finalCommentText = buildStructuredComment("kazino", `${foundAmount} azn ${fsCount} FS`, etirazText, "2ks");
+  const finalCommentText = buildStructuredComment("kazino", `${foundAmount} azn ${fsCount} FS (${gameName})`, etirazText, "2ks");
   const cName = clientNameInput ? clientNameInput.value.trim() : "";
   const fullGreeting = currentSelectedTitle === "Hörmətli istifadəçi" ? "Hörmətli istifadəçi" : (cName ? (currentSelectedTitle ? `${cName} ${currentSelectedTitle}` : cName) : "Hörmətli istifadəçi");
-  const amtStr = `${foundAmount} AZN depozitə ${fsCount} FS`;
 
-  const fillTemplate = (tpl, linkUrl) => tpl
+  const applyBaseVars = (tpl, linkUrl, amtStr, gameStr) => tpl
     .replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?\s*Bonus/gi, "[Məbləğ]")
     .replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?/gi, "[Məbləğ]")
     .replace(/\[Min\]/g, foundAmount)
@@ -2480,14 +2481,18 @@ function render2ksNoAnswerResultBlock(gameName, promo, promoPool, foundAmount, f
     .replace(/\[Müddət\]/g, md)
     .replace(/\[Ad Soyad\]/g, fullGreeting)
     .replace(/\[Menecer\]/g, managerName || "")
+    .replace(/\[Oyun\]/g, gameStr || "")
     .replace(/\[Link\]/g, linkUrl);
+
+  const fillTemplateSms = (tpl, linkUrl) => applyBaseVars(tpl, linkUrl, `${foundAmount} AZN depozitə ${fsCount} FS`, "");
+  const fillTemplateMsg = (tpl, linkUrl) => applyBaseVars(tpl, linkUrl, `${foundAmount} AZN depozitə ${gameName} oyunu üçün ${fsCount} FS`, gameName || "");
   const esc = (str) => escapeHtml(str).replace(/\n/g, '&#10;');
   const poolJson = escapeHtml(JSON.stringify(promoPool && promoPool.length > 0 ? promoPool : [promo]));
 
   return `<div class="res-block">✅ <b>${escapeHtml(gameName)} (${escapeHtml(fsCount)} FS)</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
       ${buildCommentActionsHtml(finalCommentText, esc)}
-      ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
+      ${buildTemplateControlsHtml(fillTemplateSms, fillTemplateMsg, esc)}</div>`;
 }
 
 function renderNolikSeniorBlock(muddet, promo, promoPool) {
@@ -2506,7 +2511,7 @@ function renderNolikSeniorBlock(muddet, promo, promoPool) {
   resultBox.innerHTML = `<div class="res-block">✅ <b>${escapeHtml(labelTitle)}</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
       ${buildCommentActionsHtml(finalCommentText, esc)}
-      ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
+      ${buildTemplateControlsHtml(fillTemplate, fillTemplate, esc)}</div>`;
 }
 
 document.querySelectorAll(".game-btn").forEach(btn => {
@@ -2537,7 +2542,7 @@ function renderResultBlock(title, promo, ks, bolme, muddet, foundAmount, fbAmoun
   if ((ks === "nolik" || bolme === "kazino") && ayar.fs) infoHtml += `<br><span style="color:var(--hist-accent);"><b>FS:</b> Var &nbsp;|&nbsp; <b>Min çevirmə:</b> ${ayar.fsMin || '0'} AZN</span>`;
 
   let baseAmt = "";
-  if (ks === "nolik") baseAmt = muddet === "14gun" ? `İstənilən məbləğə ${faiz}%` : `İstənilən məbləğə 50 FS`;
+  if (ks === "nolik") baseAmt = muddet === "14gun" ? `İstənilən məbləğə ${faiz}%` : `İstənilən məbləğə 50 FS (${title})`;
   else if (bolme === "idman") baseAmt = `${fAm !== "X" ? fAm : minVal} azn ${fbAm} FB`;
   else if (foundAmount) baseAmt = `${fAm} azn ${faiz}%`;
   else baseAmt = `${minVal}-${maks} azn ${faiz}%`;
@@ -2548,23 +2553,37 @@ function renderResultBlock(title, promo, ks, bolme, muddet, foundAmount, fbAmoun
   const cName = clientNameInput ? clientNameInput.value.trim() : "";
   const fullGreeting = currentSelectedTitle === "Hörmətli istifadəçi" ? "Hörmətli istifadəçi" : (cName ? (currentSelectedTitle ? `${cName} ${currentSelectedTitle}` : cName) : "Hörmətli istifadəçi");
 
-  const fillTemplate = (tpl, linkUrl) => {
+  const buildFilled = (tpl, linkUrl, includeGameInNolik7) => {
     const currentMin = foundAmount ? foundAmount : minVal;
     let amtStr = "", cleaned = tpl;
-    if (bolme === "idman") { amtStr = `${fAm} AZN depozitə ${fbAm} FB`; cleaned = cleaned.replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?\s*Bonus/gi, "[Məbləğ]").replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?/gi, "[Məbləğ]"); }
-    else if (ks === "nolik" && muddet === "7gun") { amtStr = `İstənilən məbləğdə depozitə 50 FS`; cleaned = cleaned.replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?\s*Bonus/gi, "[Məbləğ]").replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?/gi, "[Məbləğ]"); }
-    else if (ks === "nolik") amtStr = "istənilən məbləğ";
-    else if (foundAmount) amtStr = `${fAm}-${maks} AZN-dək`;
-    else amtStr = `${minVal}-${maks} AZN-dək`;
-    return cleaned.replace(/\[Min\]/g, currentMin).replace(/\[Maks\]/g, maks).replace(/\[Məbləğ\]/g, amtStr).replace(/\[Faiz\]/g, faiz).replace(/\[Wager\]/g, wager).replace(/\[Cashout\]/g, cashout).replace(/\[Müddət\]/g, md).replace(/\[Ad Soyad\]/g, fullGreeting).replace(/\[Menecer\]/g, managerName || "").replace(/\[Link\]/g, linkUrl);
+    if (bolme === "idman") {
+      amtStr = `${fAm} AZN depozitə ${fbAm} FB`;
+      cleaned = cleaned.replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?\s*Bonus/gi, "[Məbləğ]").replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?/gi, "[Məbləğ]");
+    } else if (ks === "nolik" && muddet === "7gun") {
+      amtStr = includeGameInNolik7
+        ? `İstənilən məbləğdə depozitə ${title} oyunu üçün 50 FS`
+        : `İstənilən məbləğdə depozitə 50 FS`;
+      cleaned = cleaned.replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?\s*Bonus/gi, "[Məbləğ]").replace(/\[Məbləğ\]\s*depozitə\s*\[Faiz\]%?/gi, "[Məbləğ]");
+    } else if (ks === "nolik") {
+      amtStr = "istənilən məbləğ";
+    } else if (foundAmount) {
+      amtStr = `${fAm}-${maks} AZN-dək`;
+    } else {
+      amtStr = `${minVal}-${maks} AZN-dək`;
+    }
+    const gameVar = (ks === "nolik" && muddet === "7gun" && !includeGameInNolik7) ? "" : (title || "");
+    return cleaned.replace(/\[Min\]/g, currentMin).replace(/\[Maks\]/g, maks).replace(/\[Məbləğ\]/g, amtStr).replace(/\[Faiz\]/g, faiz).replace(/\[Wager\]/g, wager).replace(/\[Cashout\]/g, cashout).replace(/\[Müddət\]/g, md).replace(/\[Ad Soyad\]/g, fullGreeting).replace(/\[Menecer\]/g, managerName || "").replace(/\[Oyun\]/g, gameVar).replace(/\[Link\]/g, linkUrl);
   };
+
+  const fillTemplateSms = (tpl, linkUrl) => buildFilled(tpl, linkUrl, false);
+  const fillTemplateMsg = (tpl, linkUrl) => buildFilled(tpl, linkUrl, true);
   const esc = (str) => escapeHtml(str).replace(/\n/g, '&#10;');
   const poolJson = escapeHtml(JSON.stringify(promoPool && promoPool.length > 0 ? promoPool : [promo]));
 
   return `<div class="res-block">✅ <b>${escapeHtml(title)}</b> <div class="info-box">${infoHtml}</div>
       <div class="promo-ticket-row"><span class="promo-code" data-promos="${poolJson}" title="Kopyalamaq və CRM-də axtarmaq üçün klikləyin">${escapeHtml(promo)}</span><button type="button" class="promo-refresh-btn" title="Alternativ promokod göstər">🔄</button></div>
       ${buildCommentActionsHtml(finalCommentText, esc)}
-      ${buildTemplateControlsHtml(fillTemplate, esc)}</div>`;
+      ${buildTemplateControlsHtml(fillTemplateSms, fillTemplateMsg, esc)}</div>`;
 }
 
 function processSheetData(csvText, targetAmount, type, maxSutun, fbSutun) {
