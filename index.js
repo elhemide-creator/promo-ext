@@ -97,6 +97,28 @@ function hideAllSubScreens() {
   });
 }
 
+function updateBottomRadialVisibility() {
+  const dock = document.getElementById("bottom-radial-dock");
+  const ring = document.getElementById("radial-ring-menu");
+  if (!dock) return;
+  const setupVisible = document.getElementById("setup-screen")?.style.display === "block";
+  const mainVisible = document.getElementById("main-ui")?.style.display === "block";
+  const show = !setupVisible && !mainVisible;
+  dock.classList.toggle("visible", show);
+  if (!show && ring) {
+    ring.classList.remove("open");
+    document.getElementById("radial-center-btn")?.classList.remove("open");
+  }
+}
+
+function showScreen(targetId) {
+  closeLeftTabbar();
+  hideAllSubScreens();
+  const el = document.getElementById(targetId);
+  if (el) el.style.display = "block";
+  updateBottomRadialVisibility();
+}
+
 function closeLeftTabbar() {
   const tb = document.getElementById("left-tabbar");
   if (tb) tb.classList.remove("pinned");
@@ -161,7 +183,7 @@ let planEditOpen = false;
 
 const defaultTplSms = "Şəxsi bonusunuz aktivləşdirildi: [Məbləğ] depozitə [Faiz]% Bonus. [Link]";
 const defaultTplWa = "[Ad Soyad], menecer tərəfindən sizin üçün şəxsi bonus aktivləşdirildi: [Məbləğ] depozitə [Faiz]% Bonus. [Link]";
-const defaultTplEmail = "Salam, [Ad Soyad]!\nSizi PIN-UP meneceri [Menecer] narahat edir.\nÜmid edirik ki, hər şey yaxşıdır! 😊\nSizin üçün şəxsi bonus təklifi aktivləşdirilib:\nBonus şərtləri: [Məbləğ] depozitə [Faiz]%, Wager x[Wager], Cashout x[Cashout]. Bonus aktivləşdirildiyi andan etibarən [Müddət] ərzində qüvvədədir.\nHəmçinin aşağıdakı link vasitəsilə saytımıza keçid edə bilərsiniz:\n👉 [Link]\nHər hansı sualınız yaranarsa, sizə kömək etməkdən məmnun olarıq.\nSizə uğurlar və əla gün arzulayırıq! 🍀\nHörmətlə,\nPIN-UP";
+const defaultTplEmail = "Salam, [Ad Soyad]!\nSizə PIN-UP meneceri [Menecer] yazır.\nÜmid edirik ki, hər şey yaxşıdır! 😊\nSizin üçün şəxsi bonus təklifi aktivləşdirilib:\nBonus şərtləri: [Məbləğ] depozitə [Faiz]%, Wager x[Wager], Cashout x[Cashout]. Bonus aktivləşdirildiyi andan etibarən [Müddət] ərzində qüvvədədir.\nHəmçinin aşağıdakı link vasitəsilə saytımıza keçid edə bilərsiniz:\n👉 [Link]\nHər hansı sualınız yaranarsa, sizə kömək etməkdən məmnun olarıq.\nSizə uğurlar və əla gün arzulayırıq! 🍀\nHörmətlə,\nPIN-UP";
 const defaultTplComment = "[Bölmə] [Təklif] SATIŞI [Etiraz] [KS] [Əməliyyat]";
 
 let globalTemplates = { sms: defaultTplSms, wa: defaultTplWa, email: defaultTplEmail, comment: defaultTplComment };
@@ -174,6 +196,93 @@ const btnCopyHeaderId = document.getElementById("btn-copy-header-id");
 const breadcrumb = document.getElementById("breadcrumb"), clientNameInput = document.getElementById("client-name-input");
 const btnStopAlarm = document.getElementById("btn-stop-alarm"), vipAlert = document.getElementById("vip-alert"), stepsContainer = document.getElementById("steps-container");
 const btn2ksNoAnswer = document.getElementById("btn-2ks-no-answer");
+
+// Alt dairəvi menyu idarəetməsi
+const radialCenterBtn = document.getElementById("radial-center-btn");
+const radialRingMenu = document.getElementById("radial-ring-menu");
+if (radialCenterBtn && radialRingMenu) {
+  radialCenterBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = !radialRingMenu.classList.contains("open");
+    radialRingMenu.classList.toggle("open", open);
+    radialCenterBtn.classList.toggle("open", open);
+  });
+  radialRingMenu.querySelectorAll(".radial-item-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const target = btn.getAttribute("data-nav");
+      radialRingMenu.classList.remove("open");
+      radialCenterBtn.classList.remove("open");
+      if (target === "main-ui") showScreen("main-ui");
+      else if (target === "plan-ui") openPlanUI();
+      else if (target === "notes-ui") { showScreen("notes-ui"); nqInit(); }
+      else if (target === "sched-ui") openScheduleUI(false);
+      else if (target === "fb-ui") openFeedbackUI();
+      else if (target === "set-ui") openSettingsUI();
+    });
+  });
+  document.addEventListener("click", (e) => {
+    const dock = document.getElementById("bottom-radial-dock");
+    if (dock && !dock.contains(e.target)) {
+      radialRingMenu.classList.remove("open");
+      radialCenterBtn.classList.remove("open");
+    }
+  });
+}
+
+// Əsas ekranda blokların kənarından sürüşdürülərək yerinin dəyişdirilməsi
+function initDraggableSections(savedOrder) {
+  const parent = document.getElementById("main-ui");
+  if (!parent) return;
+  const sections = Array.from(parent.querySelectorAll(".draggable-section"));
+  if (sections.length === 0) return;
+
+  sections.forEach((sec, idx) => {
+    if (!sec.id) sec.id = `drag-sec-${idx}`;
+  });
+
+  if (Array.isArray(savedOrder) && savedOrder.length > 0) {
+    savedOrder.forEach((secId) => {
+      const el = document.getElementById(secId);
+      if (el && el.parentElement === parent) parent.appendChild(el);
+    });
+  }
+
+  let draggedEl = null;
+
+  parent.querySelectorAll(".drag-handle-edge").forEach((handle) => {
+    handle.addEventListener("dragstart", (e) => {
+      draggedEl = handle.closest(".draggable-section");
+      if (!draggedEl) return;
+      draggedEl.classList.add("dragging");
+      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", draggedEl.id); } catch (err) {}
+    });
+    handle.addEventListener("dragend", () => {
+      if (draggedEl) draggedEl.classList.remove("dragging");
+      parent.querySelectorAll(".draggable-section").forEach((s) => s.classList.remove("drag-over"));
+      draggedEl = null;
+      const newOrder = Array.from(parent.querySelectorAll(".draggable-section")).map((s) => s.id);
+      try { chrome.storage.local.set({ savedMainSectionOrder: newOrder }); } catch (err) {}
+    });
+  });
+
+  parent.querySelectorAll(".draggable-section").forEach((sec) => {
+    sec.addEventListener("dragover", (e) => {
+      if (!draggedEl || draggedEl === sec) return;
+      e.preventDefault();
+      sec.classList.add("drag-over");
+    });
+    sec.addEventListener("dragleave", () => sec.classList.remove("drag-over"));
+    sec.addEventListener("drop", (e) => {
+      if (!draggedEl || draggedEl === sec) return;
+      e.preventDefault();
+      sec.classList.remove("drag-over");
+      const rect = sec.getBoundingClientRect();
+      const before = e.clientY < rect.top + rect.height / 2;
+      parent.insertBefore(draggedEl, before ? sec : sec.nextSibling);
+    });
+  });
+}
 
 const btnTabbarToggle = document.getElementById("btn-tabbar-toggle");
 if (btnTabbarToggle) {
@@ -218,9 +327,8 @@ try {
       chrome.storage.local.get(["managerName", "activatedKey", "activatedDeviceId", "extDeviceId"], (d) => {
         if (d.managerName && d.activatedKey && d.activatedDeviceId === d.extDeviceId) {
           managerName = d.managerName; isActivated = true;
-          const ss = document.getElementById("setup-screen"), mu = document.getElementById("main-ui");
-          if (ss) ss.style.display = "none";
-          if (mu) mu.style.display = "block";
+          document.getElementById("setup-screen").style.display = "none";
+          showScreen("main-ui");
         }
       });
     }
@@ -231,6 +339,7 @@ try {
       const errEl = document.getElementById("setup-error-msg");
       if (ss) ss.style.display = "block";
       if (errEl) errEl.textContent = "❌ Bu şifrə bloklanıb!";
+      updateBottomRadialVisibility();
     }
   });
 } catch (e) {}
@@ -312,7 +421,10 @@ const defaultAyarlar = {
   "3ks_kazino_90gun": { faiz: "200", wager: "50", cashout: "10", muddet: "24 saat", min: "1", maks: "4500", fs: false, fsMin: "" },
   "3ks_kazino_ortalama": { faiz: "150", wager: "45", cashout: "5", muddet: "24 saat", min: "1", maks: "3000", fs: false, fsMin: "" },
   "3ks_idman": { min: "1", cashout: "5", muddet: "72 saat" },
-  "nolik_7gun": { faiz: "", wager: "50", cashout: "10", muddet: "24 saat", min: "1", maks: "600", fs: false, fsMin: "" }
+  "nolik_7gun": { faiz: "", wager: "50", cashout: "10", muddet: "24 saat", min: "1", maks: "600", fs: false, fsMin: "" },
+  "nolik_14gun": { faiz: "110", wager: "50", cashout: "10", muddet: "24 saat", min: "1", maks: "600", fs: false, fsMin: "" },
+  "nolik_previp_7gun": { faiz: "120", wager: "40", cashout: "5", muddet: "24 saat", min: "30", maks: "3000", fs: false, fsMin: "" },
+  "nolik_previp_14gun": { faiz: "175", wager: "30", cashout: "5", muddet: "24 saat", min: "30", maks: "3000", fs: false, fsMin: "" }
 };
 let userAyarlar = JSON.parse(JSON.stringify(defaultAyarlar));
 
@@ -362,7 +474,7 @@ try {
       };
     }
     if (data.savedAyarlar) {
-      userAyarlar = data.savedAyarlar;
+      userAyarlar = { ...JSON.parse(JSON.stringify(defaultAyarlar)), ...data.savedAyarlar };
       if (!data.fix100applied) {
         if (userAyarlar["2ks_kazino_ortalama"]) userAyarlar["2ks_kazino_ortalama"].faiz = "100";
         try { chrome.storage.local.set({ savedAyarlar: userAyarlar, fix100applied: true }); } catch (e) {}
@@ -378,6 +490,7 @@ try {
     currentSelectedTitle = data.savedSelectedTitle || "";
 
     applyTranslations();
+    initDraggableSections(data.savedMainSectionOrder);
 
     getOrCreateDeviceId().then((deviceId) => {
       if (data.managerName && data.activatedKey && data.activatedDeviceId === deviceId) {
@@ -385,6 +498,7 @@ try {
         isActivated = true;
         document.getElementById("setup-screen").style.display = "none";
         document.getElementById("main-ui").style.display = "block";
+        updateBottomRadialVisibility();
 
         verifyKeyWithServer(data.activatedKey, deviceId, managerName).then((res) => {
           if (res && res.ok === false && (res.msg || "").toLowerCase().includes("blok")) {
@@ -394,6 +508,7 @@ try {
               document.getElementById("setup-screen").style.display = "block";
               const errEl = document.getElementById("setup-error-msg");
               if (errEl) errEl.textContent = "❌ " + res.msg;
+              updateBottomRadialVisibility();
             });
           }
         });
@@ -401,6 +516,7 @@ try {
         isActivated = false;
         document.getElementById("setup-screen").style.display = "block";
         document.getElementById("main-ui").style.display = "none";
+        updateBottomRadialVisibility();
         if (data.managerName) {
           const mInp = document.getElementById("manager-name-input");
           if (mInp) mInp.value = data.managerName;
@@ -462,7 +578,7 @@ if (smBtn) smBtn.addEventListener("click", async () => {
     isActivated = true;
     try { chrome.storage.local.set({ managerName: nameVal, activatedKey: keyVal, activatedDeviceId: deviceId }); } catch (err) {}
     document.getElementById("setup-screen").style.display = "none";
-    document.getElementById("main-ui").style.display = "block";
+    showScreen("main-ui");
     if (stepHistory.length === 1) renderUI();
   } else {
     if (errEl) errEl.textContent = "❌ " + ((res && res.msg) ? res.msg : "Şifrə təsdiqlənmədi!");
@@ -761,19 +877,19 @@ function lockAdvancedSettings() {
   gate.querySelector("#gate-pass").value = "";
 }
 
-const osBtn = document.getElementById("btn-open-settings");
-if (osBtn) osBtn.addEventListener("click", () => {
-  closeLeftTabbar();
-  hideAllSubScreens();
-  document.getElementById("settings-ui").style.display = "block";
+function openSettingsUI() {
+  showScreen("settings-ui");
   document.getElementById("set-manager-name").value = managerName;
   setupGlobalLinksUI(); loadSettingsToFields(); lockAdvancedSettings();
-});
+}
+
+const osBtn = document.getElementById("btn-open-settings");
+if (osBtn) osBtn.addEventListener("click", openSettingsUI);
 
 if (tg) tg.addEventListener("change", loadSettingsToFields);
 
 const csBtn = document.getElementById("close-settings-btn");
-if (csBtn) csBtn.addEventListener("click", () => { document.getElementById("settings-ui").style.display = "none"; document.getElementById("main-ui").style.display = "block"; });
+if (csBtn) csBtn.addEventListener("click", () => { showScreen("main-ui"); });
 
 const ssBtn = document.getElementById("save-settings-btn");
 if (ssBtn) ssBtn.addEventListener("click", (e) => {
@@ -1319,7 +1435,7 @@ function parseCrmDateStr(dStr) {
 }
 
 // ============================================================
-// 📅 AYLİQ İŞ QRAFİKİ MODULU (5 TEAM + AÇILIB-BAĞLANAN AY)
+// 📅 AYLİQ İŞ QRAFİKİ MODULU (1-ci tarix, 2-ci həftə günü, 3-dən başlayan işçilər, B=ad, C=ləqəb, D..AH=qrafik)
 // ============================================================
 let scheduleState = {
   loaded: false,
@@ -1366,6 +1482,8 @@ function getShortShiftLabel(val) {
   return s.substring(0, 4);
 }
 
+// 1-ci sətir: ayın tarixi | 2-ci sətir: həftənin günləri | 3-cü sətirdən başlayaraq:
+// 3–10: Team Aliyev | 11–17: Team Huseynzade | 18–26: Team Jafarov | 27–33: Team Guliyev | 34–42: Team Nasirova
 function getTeamForRow(rowIdx, colAText) {
   const txt = String(colAText || "").toLowerCase();
   if (txt.includes("aliyev")) return "Team Aliyev";
@@ -1374,12 +1492,12 @@ function getTeamForRow(rowIdx, colAText) {
   if (txt.includes("guliy")) return "Team Guliyev";
   if (txt.includes("nasir")) return "Team Nasirova";
 
-  const r = rowIdx + 1;
-  if (r >= 3 && r <= 9) return "Team Aliyev";
-  if (r >= 10 && r <= 17) return "Team Huseynzade";
-  if (r >= 18 && r <= 26) return "Team Jafarov";
-  if (r >= 27 && r <= 33) return "Team Guliyev";
-  if (r >= 34 && r <= 42) return "Team Nasirova";
+  const sheetRow = rowIdx + 1;
+  if (sheetRow >= 3 && sheetRow <= 10) return "Team Aliyev";
+  if (sheetRow >= 11 && sheetRow <= 17) return "Team Huseynzade";
+  if (sheetRow >= 18 && sheetRow <= 26) return "Team Jafarov";
+  if (sheetRow >= 27 && sheetRow <= 33) return "Team Guliyev";
+  if (sheetRow >= 34 && sheetRow <= 42) return "Team Nasirova";
   return "Digər";
 }
 
@@ -1387,11 +1505,13 @@ function parseScheduleCsv(csvText) {
   const matrix = parseCsvMatrix(csvText);
   if (!matrix || matrix.length < 3) throw new Error("Qrafik cədvəli boşdur.");
 
+  // 1-ci sətir: ayın tarixləri; 2-ci sətir: həftənin günləri; D (col 3) .. AH (col 33)
   const rowDates = matrix[0] || [];
   const rowWeekdays = matrix[1] || [];
   const days = [];
-  const maxCol = Math.min(34, rowDates.length - 1);
-  for (let c = 3; c <= maxCol; c++) {
+  const startCol = 3; // D sütunu
+  const endCol = Math.min(33, rowDates.length - 1); // AH sütunu (0-based: 33)
+  for (let c = startCol; c <= endCol; c++) {
     const rawDate = String(rowDates[c] || "").trim();
     if (!rawDate) continue;
     const m = rawDate.match(/^(\d{1,2})[./-](\d{1,2})/);
@@ -1400,15 +1520,18 @@ function parseScheduleCsv(csvText) {
     days.push({ col: c, label: rawDate, weekday: String(rowWeekdays[c] || "").trim(), dayNum: isNaN(dayNum) ? null : dayNum, monthNum });
   }
 
+  // 3-cü sətirdən (index 2) 42-ci sətirə (index 41) qədər: B (col 1) = əsl ad, C (col 2) = ləqəb
   const managers = [];
   for (let r = 2; r < Math.min(42, matrix.length); r++) {
     const row = matrix[r] || [];
-    const rawName = String(row[2] || "").replace(/\s+/g, " ").trim();
-    if (!rawName) continue;
+    const realName = String(row[1] || "").replace(/\s+/g, " ").trim();
+    const nickname = String(row[2] || "").replace(/\s+/g, " ").trim();
+    if (!realName && !nickname) continue;
+    const displayName = realName || nickname;
     const team = getTeamForRow(r, row[0]);
     const shifts = {};
     days.forEach(d => { shifts[d.col] = String(row[d.col] || "").replace(/\s+/g, " ").trim(); });
-    managers.push({ name: rawName, team, rowIdx: r, shifts });
+    managers.push({ name: displayName, realName, nickname, team, rowIdx: r, shifts });
   }
 
   scheduleState.days = days;
@@ -1418,14 +1541,19 @@ function parseScheduleCsv(csvText) {
   let foundMgr = managers[0] || null;
   const myNorm = normName(managerName);
   if (myNorm && managers.length > 0) {
-    const exact = managers.find(m => normName(m.name) === myNorm);
+    const matchCandidate = (m) => {
+      const candidates = [normName(m.realName), normName(m.nickname)].filter(Boolean);
+      if (candidates.includes(myNorm)) return "exact";
+      const myTokens = myNorm.split(" ").filter(w => w.length >= 2);
+      if (candidates.some(c => c.includes(myNorm) || myNorm.includes(c) || (myTokens.length > 0 && myTokens.some(tok => c.split(" ").includes(tok))))) {
+        return "partial";
+      }
+      return null;
+    };
+    const exact = managers.find(m => matchCandidate(m) === "exact");
     if (exact) foundMgr = exact;
     else {
-      const myTokens = myNorm.split(" ").filter(w => w.length >= 2);
-      const partial = managers.find(m => {
-        const mn = normName(m.name);
-        return mn.includes(myNorm) || myNorm.includes(mn) || (myTokens.length > 0 && myTokens.some(tok => mn.split(" ").includes(tok)));
-      });
+      const partial = managers.find(m => matchCandidate(m) === "partial");
       if (partial) foundMgr = partial;
     }
   }
@@ -1490,7 +1618,7 @@ function renderScheduleView() {
     teamManagers.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.name;
-      opt.textContent = m.name;
+      opt.textContent = m.nickname ? `${m.name} (${m.nickname})` : m.name;
       if (mgr && m.name === mgr.name) opt.selected = true;
       mgrSel.appendChild(opt);
     });
@@ -1610,13 +1738,10 @@ function renderScheduleView() {
 }
 
 async function openScheduleUI(forceRefresh = false) {
-  closeLeftTabbar();
-  hideAllSubScreens();
-  const ui = document.getElementById("schedule-ui");
+  showScreen("schedule-ui");
   const loadEl = document.getElementById("sched-loading");
   const errEl = document.getElementById("sched-error");
   const bodyEl = document.getElementById("sched-body");
-  if (ui) ui.style.display = "block";
   if (errEl) errEl.style.display = "none";
 
   if (forceRefresh) {
@@ -1645,10 +1770,7 @@ const btnOpenSchedule = document.getElementById("btn-open-schedule");
 if (btnOpenSchedule) btnOpenSchedule.addEventListener("click", () => openScheduleUI(false));
 
 const btnCloseSchedule = document.getElementById("close-schedule-btn");
-if (btnCloseSchedule) btnCloseSchedule.addEventListener("click", () => {
-  document.getElementById("schedule-ui").style.display = "none";
-  document.getElementById("main-ui").style.display = "block";
-});
+if (btnCloseSchedule) btnCloseSchedule.addEventListener("click", () => { showScreen("main-ui"); });
 
 const btnRefreshSchedule = document.getElementById("btn-refresh-schedule");
 if (btnRefreshSchedule) btnRefreshSchedule.addEventListener("click", () => openScheduleUI(true));
@@ -1924,9 +2046,9 @@ async function nqStartStatusCheck() {
 }
 
 const btnOpenNotes = document.getElementById("btn-open-notes");
-if (btnOpenNotes) btnOpenNotes.addEventListener("click", () => { closeLeftTabbar(); hideAllSubScreens(); document.getElementById("notes-ui").style.display = "block"; nqInit(); });
+if (btnOpenNotes) btnOpenNotes.addEventListener("click", () => { showScreen("notes-ui"); nqInit(); });
 const btnCloseNotes = document.getElementById("close-notes-btn");
-if (btnCloseNotes) btnCloseNotes.addEventListener("click", () => { document.getElementById("notes-ui").style.display = "none"; document.getElementById("main-ui").style.display = "block"; });
+if (btnCloseNotes) btnCloseNotes.addEventListener("click", () => { showScreen("main-ui"); });
 const nqBtnCopy = document.getElementById("nq-btn-copy"); if (nqBtnCopy) nqBtnCopy.addEventListener("click", nqDoCopy);
 const nqBtnPaste = document.getElementById("nq-btn-paste"); if (nqBtnPaste) nqBtnPaste.addEventListener("click", nqDoPaste);
 const nqBtnStart = document.getElementById("nq-btn-start"); if (nqBtnStart) nqBtnStart.addEventListener("click", nqStartStatusCheck);
@@ -2032,11 +2154,10 @@ function evaluateQcTier(qcVal, tiers) {
 }
 
 function openPlanUI() {
-  closeLeftTabbar();
   chrome.storage.local.get(["savedPlanConfig"], (items) => {
     if (items.savedPlanConfig) planConfig = mergePlanConfig(items.savedPlanConfig);
-    renderPlanView(); hideAllSubScreens();
-    document.getElementById("plan-ui").style.display = "block";
+    renderPlanView();
+    showScreen("plan-ui");
   });
 }
 
@@ -2183,7 +2304,7 @@ function renderPlanEditor() {
 }
 
 document.getElementById("btn-open-plan").addEventListener("click", openPlanUI);
-document.getElementById("close-plan-btn").addEventListener("click", () => { planEditOpen = false; document.getElementById("plan-ui").style.display = "none"; document.getElementById("main-ui").style.display = "block"; });
+document.getElementById("close-plan-btn").addEventListener("click", () => { planEditOpen = false; showScreen("main-ui"); });
 document.getElementById("btn-toggle-plan-edit").addEventListener("click", () => { planEditOpen = !planEditOpen; renderPlanView(); });
 
 const btnSide = document.getElementById("btn-side");
@@ -2462,7 +2583,8 @@ function buildStructuredComment(bolme, offerDetail, etirazText, ks) {
 }
 
 function render2ksNoAnswerResultBlock(gameName, promo, promoPool, foundAmount, fsCount) {
-  const wager = "50", cashout = "10", md = "24 saat";
+  const ayar = userAyarlar["2ks_kazino_ortalama"] || defaultAyarlar["2ks_kazino_ortalama"] || {};
+  const wager = ayar.wager || "45", cashout = ayar.cashout || "5", md = ayar.muddet || "24 saat";
   const infoHtml = `<b>Oyun:</b> ${escapeHtml(gameName)} &nbsp;|&nbsp; <b>FS:</b> ${escapeHtml(fsCount)} FS<br><b>Depozit:</b> ${escapeHtml(foundAmount)} AZN &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Müddət:</b> ${md}`;
   const etirazText = (Array.isArray(secim.etiraz) && secim.etiraz.length > 0) ? secim.etiraz.join(", ") : "";
   const finalCommentText = buildStructuredComment("kazino", `${foundAmount} azn ${fsCount} FS (${gameName})`, etirazText, "2ks");
@@ -2496,8 +2618,15 @@ function render2ksNoAnswerResultBlock(gameName, promo, promoPool, foundAmount, f
 }
 
 function renderNolikSeniorBlock(muddet, promo, promoPool) {
-  const faiz = muddet === "14gun" ? "175" : "120", wager = "40", cashout = "5", md = "24 saat", minVal = "30", maks = "3000";
-  const labelTitle = muddet === "14gun" ? "PreVIP / ExVIP (14+ gün · 175%)" : "PreVIP / ExVIP (7-14 gün · 120%)";
+  const key = muddet === "14gun" ? "nolik_previp_14gun" : "nolik_previp_7gun";
+  const ayar = userAyarlar[key] || defaultAyarlar[key] || {};
+  const faiz = ayar.faiz || (muddet === "14gun" ? "175" : "120");
+  const wager = ayar.wager || (muddet === "14gun" ? "30" : "40");
+  const cashout = ayar.cashout || "5";
+  const md = ayar.muddet || "24 saat";
+  const minVal = ayar.min || "30";
+  const maks = ayar.maks || "3000";
+  const labelTitle = muddet === "14gun" ? `PreVIP / ExVIP (14+ gün · ${faiz}%)` : `PreVIP / ExVIP (7-14 gün · ${faiz}%)`;
   const infoHtml = `<b>Faiz:</b> ${faiz}% &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`;
   const etirazText = (Array.isArray(secim.etiraz) && secim.etiraz.length > 0) ? secim.etiraz.join(", ") : "";
   const finalCommentText = buildStructuredComment("kazino", `${minVal}-${maks} azn ${faiz}%`, etirazText, "nolik");
@@ -2526,7 +2655,15 @@ document.querySelectorAll(".game-btn").forEach(btn => {
   });
 });
 
-function getAyarKey(ks, bolme, muddet) { if (ks === "nolik") return "nolik_7gun"; if (ks === "1ks") return "1ks_" + bolme; if (bolme === "idman") return ks + "_idman"; return ks + "_kazino_" + muddet; }
+function getAyarKey(ks, bolme, muddet) {
+  if (ks === "nolik") {
+    if (secim.nolikCat === "previp") return muddet === "14gun" ? "nolik_previp_14gun" : "nolik_previp_7gun";
+    return muddet === "14gun" ? "nolik_14gun" : "nolik_7gun";
+  }
+  if (ks === "1ks") return "1ks_" + bolme;
+  if (bolme === "idman") return ks + "_idman";
+  return ks + "_kazino_" + muddet;
+}
 
 function renderResultBlock(title, promo, ks, bolme, muddet, foundAmount, fbAmount, promoPool) {
   const key = getAyarKey(ks, bolme, muddet), ayar = userAyarlar[key] || defaultAyarlar[key] || {};
@@ -2534,8 +2671,12 @@ function renderResultBlock(title, promo, ks, bolme, muddet, foundAmount, fbAmoun
   const wager = ayar.wager || '50', cashout = ayar.cashout || '10', md = ayar.muddet || '24 saat', minVal = ayar.min || '1', maks = ayar.maks || '600', fAm = foundAmount || "X", fbAm = fbAmount || "X";
 
   if (ks === "nolik") {
-    if (muddet === "14gun") { faiz = "110"; infoHtml = `<b>Faiz:</b> ${faiz}% &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`; }
-    else infoHtml = `<b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`;
+    if (muddet === "14gun") {
+      faiz = ayar.faiz || "110";
+      infoHtml = `<b>Faiz:</b> ${faiz}% &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`;
+    } else {
+      infoHtml = `<b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`;
+    }
   } else if (bolme === "idman") infoHtml = `<b>Cashout:</b> x${cashout} &nbsp;|&nbsp; <b>Müddət:</b> ${md}`;
   else infoHtml = `<b>Faiz:</b> ${faiz}% &nbsp;|&nbsp; <b>Wager:</b> x${wager} &nbsp;|&nbsp; <b>Cashout:</b> x${cashout}<br><b>Müddət:</b> ${md} &nbsp;|&nbsp; <b>Maks:</b> ${maks} AZN`;
 
@@ -2628,7 +2769,8 @@ async function promonuGetir() {
       const rows = text.split(/\r?\n/), vp = [];
       for (let i = hedef.minSetir; i <= hedef.maxSetir; i++) if (rows[i]) { const c = parseCsvRow(rows[i]); splitCellPromos(c[hedef.sutun] || c[0]).forEach(p => vp.push(p)); }
       const randomPromo = vp.length > 0 ? vp[Math.floor(Math.random() * vp.length)] : "Tapılmadı";
-      const lbl = (secim.ks === "nolik" && secim.muddet === "14gun") ? "Regular (14+ gün · 110%)" : t('success');
+      const ayar14 = userAyarlar["nolik_14gun"] || defaultAyarlar["nolik_14gun"] || {};
+      const lbl = (secim.ks === "nolik" && secim.muddet === "14gun") ? `Regular (14+ gün · ${ayar14.faiz || 110}%)` : t('success');
       if (resultBox) resultBox.innerHTML = renderResultBlock(lbl, randomPromo, secim.ks, secim.bolme, secim.muddet, null, null, vp);
     } catch (e) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${e.message}`; }
     saveState(); return;
@@ -2705,13 +2847,10 @@ async function checkWhatsNewBadge() {
 }
 
 async function openWhatsNewUI(forceRefresh = false) {
-  closeLeftTabbar();
-  const ui = document.getElementById("whatsnew-ui");
+  showScreen("whatsnew-ui");
   const listEl = document.getElementById("whatsnew-list");
-  if (!ui || !listEl) return;
+  if (!listEl) return;
 
-  hideAllSubScreens();
-  ui.style.display = "block";
   listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
 
   try {
@@ -2749,35 +2888,24 @@ const btnRefreshWhatsNew = document.getElementById("btn-refresh-whatsnew");
 if (btnRefreshWhatsNew) btnRefreshWhatsNew.addEventListener("click", () => openWhatsNewUI(true));
 
 const btnCloseWhatsNew = document.getElementById("close-whatsnew-btn");
-if (btnCloseWhatsNew) btnCloseWhatsNew.addEventListener("click", () => {
-  document.getElementById("whatsnew-ui").style.display = "none";
-  document.getElementById("main-ui").style.display = "block";
-});
+if (btnCloseWhatsNew) btnCloseWhatsNew.addEventListener("click", () => { showScreen("main-ui"); });
 
 // ============================================================
 // 💬 FEEDBACK MODULU — Update Sheet-də A5-dən aşağıya yazır
 // ============================================================
-const btnOpenFeedback = document.getElementById("btn-open-feedback");
-if (btnOpenFeedback) {
-  btnOpenFeedback.addEventListener("click", () => {
-    closeLeftTabbar();
-    hideAllSubScreens();
-    const fbUi = document.getElementById("feedback-ui");
-    const prevInp = document.getElementById("feedback-user-preview");
-    const msgEl = document.getElementById("feedback-status-msg");
-    if (prevInp) prevInp.value = managerName || "Naməlum istifadəçi";
-    if (msgEl) msgEl.textContent = "";
-    if (fbUi) fbUi.style.display = "block";
-  });
+function openFeedbackUI() {
+  showScreen("feedback-ui");
+  const prevInp = document.getElementById("feedback-user-preview");
+  const msgEl = document.getElementById("feedback-status-msg");
+  if (prevInp) prevInp.value = managerName || "Naməlum istifadəçi";
+  if (msgEl) msgEl.textContent = "";
 }
 
+const btnOpenFeedback = document.getElementById("btn-open-feedback");
+if (btnOpenFeedback) btnOpenFeedback.addEventListener("click", openFeedbackUI);
+
 const btnCloseFeedback = document.getElementById("close-feedback-btn");
-if (btnCloseFeedback) {
-  btnCloseFeedback.addEventListener("click", () => {
-    document.getElementById("feedback-ui").style.display = "none";
-    document.getElementById("main-ui").style.display = "block";
-  });
-}
+if (btnCloseFeedback) btnCloseFeedback.addEventListener("click", () => { showScreen("main-ui"); });
 
 const btnSendFeedback = document.getElementById("btn-send-feedback");
 if (btnSendFeedback) {
