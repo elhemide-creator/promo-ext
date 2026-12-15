@@ -1,4 +1,5 @@
 const WHATSNEW_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1979995188&single=true&output=csv";
+const RATING_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=654240479&single=true&output=csv";
 const FEEDBACK_SERVER_URL = "https://script.google.com/a/macros/talkwus.com/s/AKfycbynkcH9bv51waM7SmM-35bZPbpo_lzFD0tzcxRLaAF6_StS2ZsQ_3ucqOG9wG0orXy9/exec";
 const KEY_SERVER_URL = "https://script.google.com/a/macros/talkwus.com/s/AKfycbxiWbmtxfABWQMPmvxzPNvz6taCMxgOk8bGHb3B5eoZ15fJAO7EwNnxkOIqh173PTwm/exec";
 const noAnswer2ksLink = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRx7yBW_h16ccJ3ItLVRAQqyJPOPJdVFtMJODKDqWlcka3MPd_vvKsQNmjSeqiDA64nxUXP8nWbDLnv/pub?gid=1499584795&single=true&output=csv";
@@ -90,8 +91,15 @@ function applyTheme(theme) {
   if (tSel) tSel.value = valid;
 }
 
+function closeRadialMenu() {
+  const ring = document.getElementById("radial-ring-menu");
+  const btn = document.getElementById("radial-center-btn");
+  if (ring) ring.classList.remove("open");
+  if (btn) btn.classList.remove("open");
+}
+
 function hideAllSubScreens() {
-  ["main-ui", "settings-ui", "plan-ui", "notes-ui", "schedule-ui", "whatsnew-ui", "feedback-ui"].forEach(id => {
+  ["main-ui", "rating-ui", "info-ui", "settings-ui", "plan-ui", "notes-ui", "schedule-ui", "whatsnew-ui", "feedback-ui"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.style.display = "none";
   });
@@ -99,29 +107,18 @@ function hideAllSubScreens() {
 
 function updateBottomRadialVisibility() {
   const dock = document.getElementById("bottom-radial-dock");
-  const ring = document.getElementById("radial-ring-menu");
   if (!dock) return;
   const setupVisible = document.getElementById("setup-screen")?.style.display === "block";
-  const mainVisible = document.getElementById("main-ui")?.style.display === "block";
-  const show = !setupVisible && !mainVisible;
-  dock.classList.toggle("visible", show);
-  if (!show && ring) {
-    ring.classList.remove("open");
-    document.getElementById("radial-center-btn")?.classList.remove("open");
-  }
+  dock.style.display = setupVisible ? "none" : "flex";
+  if (setupVisible) closeRadialMenu();
 }
 
 function showScreen(targetId) {
-  closeLeftTabbar();
+  closeRadialMenu();
   hideAllSubScreens();
   const el = document.getElementById(targetId);
   if (el) el.style.display = "block";
   updateBottomRadialVisibility();
-}
-
-function closeLeftTabbar() {
-  const tb = document.getElementById("left-tabbar");
-  if (tb) tb.classList.remove("pinned");
 }
 
 function getOrCreateDeviceId() {
@@ -171,6 +168,7 @@ let pageLastDepositDays = null, pageLastDepositStr = "";
 let customEtirazlar = [], customTitles = [], currentSelectedTitle = "";
 let remindersList = [], levelSettings = { senior: [], middle: [] };
 let dailyPerfLog = {};
+let ratingTracker = { date: "", ids: [], timestamps: [] };
 
 const defaultPlanConfig = {
   baseSalary: "",
@@ -207,95 +205,11 @@ if (radialCenterBtn && radialRingMenu) {
     radialRingMenu.classList.toggle("open", open);
     radialCenterBtn.classList.toggle("open", open);
   });
-  radialRingMenu.querySelectorAll(".radial-item-btn").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const target = btn.getAttribute("data-nav");
-      radialRingMenu.classList.remove("open");
-      radialCenterBtn.classList.remove("open");
-      if (target === "main-ui") showScreen("main-ui");
-      else if (target === "plan-ui") openPlanUI();
-      else if (target === "notes-ui") { showScreen("notes-ui"); nqInit(); }
-      else if (target === "sched-ui") openScheduleUI(false);
-      else if (target === "fb-ui") openFeedbackUI();
-      else if (target === "set-ui") openSettingsUI();
-    });
-  });
   document.addEventListener("click", (e) => {
     const dock = document.getElementById("bottom-radial-dock");
-    if (dock && !dock.contains(e.target)) {
-      radialRingMenu.classList.remove("open");
-      radialCenterBtn.classList.remove("open");
-    }
+    if (dock && !dock.contains(e.target)) closeRadialMenu();
   });
 }
-
-// Əsas ekranda blokların kənarından sürüşdürülərək yerinin dəyişdirilməsi
-function initDraggableSections(savedOrder) {
-  const parent = document.getElementById("main-ui");
-  if (!parent) return;
-  const sections = Array.from(parent.querySelectorAll(".draggable-section"));
-  if (sections.length === 0) return;
-
-  sections.forEach((sec, idx) => {
-    if (!sec.id) sec.id = `drag-sec-${idx}`;
-  });
-
-  if (Array.isArray(savedOrder) && savedOrder.length > 0) {
-    savedOrder.forEach((secId) => {
-      const el = document.getElementById(secId);
-      if (el && el.parentElement === parent) parent.appendChild(el);
-    });
-  }
-
-  let draggedEl = null;
-
-  parent.querySelectorAll(".drag-handle-edge").forEach((handle) => {
-    handle.addEventListener("dragstart", (e) => {
-      draggedEl = handle.closest(".draggable-section");
-      if (!draggedEl) return;
-      draggedEl.classList.add("dragging");
-      try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", draggedEl.id); } catch (err) {}
-    });
-    handle.addEventListener("dragend", () => {
-      if (draggedEl) draggedEl.classList.remove("dragging");
-      parent.querySelectorAll(".draggable-section").forEach((s) => s.classList.remove("drag-over"));
-      draggedEl = null;
-      const newOrder = Array.from(parent.querySelectorAll(".draggable-section")).map((s) => s.id);
-      try { chrome.storage.local.set({ savedMainSectionOrder: newOrder }); } catch (err) {}
-    });
-  });
-
-  parent.querySelectorAll(".draggable-section").forEach((sec) => {
-    sec.addEventListener("dragover", (e) => {
-      if (!draggedEl || draggedEl === sec) return;
-      e.preventDefault();
-      sec.classList.add("drag-over");
-    });
-    sec.addEventListener("dragleave", () => sec.classList.remove("drag-over"));
-    sec.addEventListener("drop", (e) => {
-      if (!draggedEl || draggedEl === sec) return;
-      e.preventDefault();
-      sec.classList.remove("drag-over");
-      const rect = sec.getBoundingClientRect();
-      const before = e.clientY < rect.top + rect.height / 2;
-      parent.insertBefore(draggedEl, before ? sec : sec.nextSibling);
-    });
-  });
-}
-
-const btnTabbarToggle = document.getElementById("btn-tabbar-toggle");
-if (btnTabbarToggle) {
-  btnTabbarToggle.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const tb = document.getElementById("left-tabbar");
-    if (tb) tb.classList.toggle("pinned");
-  });
-}
-document.addEventListener("click", (e) => {
-  const tb = document.getElementById("left-tabbar");
-  if (tb && !tb.contains(e.target)) tb.classList.remove("pinned");
-});
 
 if (btnStopAlarm) btnStopAlarm.addEventListener("click", () => { document.getElementById("alarm-banner").style.display = "none"; });
 
@@ -485,12 +399,12 @@ try {
     if (data.savedLevelSettings) levelSettings = data.savedLevelSettings;
     if (data.savedPlanConfig) planConfig = mergePlanConfig(data.savedPlanConfig);
     if (data.savedDailyPerfLog) dailyPerfLog = data.savedDailyPerfLog;
+    if (data.savedRatingTracker) ratingTracker = data.savedRatingTracker;
     customEtirazlar = data.savedCustomEtirazlar || [];
     customTitles = data.savedCustomTitles || [];
     currentSelectedTitle = data.savedSelectedTitle || "";
 
     applyTranslations();
-    initDraggableSections(data.savedMainSectionOrder);
 
     getOrCreateDeviceId().then((deviceId) => {
       if (data.managerName && data.activatedKey && data.activatedDeviceId === deviceId) {
@@ -548,6 +462,7 @@ try {
       renderDailyPerf();
       nqInit();
       checkWhatsNewBadge();
+      refreshTopRatingPill();
     });
   });
 } catch (err) {}
@@ -588,16 +503,14 @@ if (smBtn) smBtn.addEventListener("click", async () => {
 const btnClearCacheMain = document.getElementById("btn-clear-cache-main");
 if (btnClearCacheMain) {
   btnClearCacheMain.addEventListener("click", () => {
-    closeLeftTabbar();
+    closeRadialMenu();
     for (const k in csvCache) delete csvCache[k];
-    const lblSpan = btnClearCacheMain.querySelector("span:last-child");
-    const orig = lblSpan ? lblSpan.innerText : btnClearCacheMain.innerText;
-    if (lblSpan) lblSpan.innerText = "Yeniləndi ✅";
-    btnClearCacheMain.style.color = "var(--success-green)";
-    btnClearCacheMain.style.borderColor = "var(--success-green)";
-    setTimeout(() => { if (lblSpan) lblSpan.innerText = orig; btnClearCacheMain.style.color = ""; btnClearCacheMain.style.borderColor = ""; }, 1500);
+    const orig = btnClearCacheMain.innerText;
+    btnClearCacheMain.innerText = "✅ Yeniləndi";
+    setTimeout(() => { btnClearCacheMain.innerText = orig; }, 1500);
     arxaPlandaYavasYukle();
     checkWhatsNewBadge();
+    refreshTopRatingPill();
   });
 }
 
@@ -941,6 +854,7 @@ function copyAndSearchPromoInCRM(promoText, eTarget) {
   const cleanPromo = String(promoText || "").trim();
   if (!cleanPromo || cleanPromo === "Tapılmadı") return;
   if (eTarget) təhlükəsizKopyala(cleanPromo, eTarget);
+  recordPromoCopyForRating();
 
   if (window.self !== window.top) {
     try { window.parent.postMessage({ type: 'SEND_CRM_PROMO', text: cleanPromo }, '*'); } catch (e) {}
@@ -1362,7 +1276,7 @@ async function fetchCsv(link) {
 
 async function arxaPlandaYavasYukle() {
   const butunLinkler = new Set(); Object.values(promoBaza).forEach(h => { if (h.link) butunLinkler.add(h.link); });
-  butunLinkler.add(nolik7Link); butunLinkler.add(nolik14Link); butunLinkler.add(nolikSeniorLink); butunLinkler.add(noAnswer2ksLink); butunLinkler.add(SCHEDULE_CSV_URL); butunLinkler.add(WHATSNEW_CSV_URL);
+  butunLinkler.add(nolik7Link); butunLinkler.add(nolik14Link); butunLinkler.add(nolikSeniorLink); butunLinkler.add(noAnswer2ksLink); butunLinkler.add(SCHEDULE_CSV_URL); butunLinkler.add(WHATSNEW_CSV_URL); butunLinkler.add(RATING_CSV_URL);
   for (const link of butunLinkler) { if (!csvCache[link]) { try { await fetchCsv(link); await new Promise(r => setTimeout(r, 1000)); } catch (e) {} } }
 }
 setTimeout(arxaPlandaYavasYukle, 2000);
@@ -1435,7 +1349,7 @@ function parseCrmDateStr(dStr) {
 }
 
 // ============================================================
-// 📅 AYLİQ İŞ QRAFİKİ MODULU (1-ci tarix, 2-ci həftə günü, 3-dən başlayan işçilər, B=ad, C=ləqəb, D..AH=qrafik)
+// 📅 AYLİQ İŞ QRAFİKİ MODULU (1-ci tarix, 2-ci həftə günü, 3-42 işçilər, B=ad, C=ləqəb, D..AH=qrafik)
 // ============================================================
 let scheduleState = {
   loaded: false,
@@ -1465,8 +1379,8 @@ function getShiftBadgeClass(val) {
   if (s.includes("vac")) return "shift-vac";
   if (s.includes("sick")) return "shift-sick";
   if (s.startsWith("09:") || s.startsWith("9:")) return "shift-09";
-  if (s.startsWith("11:") || s.startsWith("11:")) return "shift-11";
-  if (s.startsWith("13:") || s.startsWith("13:")) return "shift-13";
+  if (s.startsWith("11:")) return "shift-11";
+  if (s.startsWith("13:")) return "shift-13";
   return "shift-other";
 }
 
@@ -1482,8 +1396,6 @@ function getShortShiftLabel(val) {
   return s.substring(0, 4);
 }
 
-// 1-ci sətir: ayın tarixi | 2-ci sətir: həftənin günləri | 3-cü sətirdən başlayaraq:
-// 3–10: Team Aliyev | 11–17: Team Huseynzade | 18–26: Team Jafarov | 27–33: Team Guliyev | 34–42: Team Nasirova
 function getTeamForRow(rowIdx, colAText) {
   const txt = String(colAText || "").toLowerCase();
   if (txt.includes("aliyev")) return "Team Aliyev";
@@ -1505,12 +1417,11 @@ function parseScheduleCsv(csvText) {
   const matrix = parseCsvMatrix(csvText);
   if (!matrix || matrix.length < 3) throw new Error("Qrafik cədvəli boşdur.");
 
-  // 1-ci sətir: ayın tarixləri; 2-ci sətir: həftənin günləri; D (col 3) .. AH (col 33)
   const rowDates = matrix[0] || [];
   const rowWeekdays = matrix[1] || [];
   const days = [];
   const startCol = 3; // D sütunu
-  const endCol = Math.min(33, rowDates.length - 1); // AH sütunu (0-based: 33)
+  const endCol = Math.min(33, rowDates.length - 1); // AH sütunu
   for (let c = startCol; c <= endCol; c++) {
     const rawDate = String(rowDates[c] || "").trim();
     if (!rawDate) continue;
@@ -1520,7 +1431,6 @@ function parseScheduleCsv(csvText) {
     days.push({ col: c, label: rawDate, weekday: String(rowWeekdays[c] || "").trim(), dayNum: isNaN(dayNum) ? null : dayNum, monthNum });
   }
 
-  // 3-cü sətirdən (index 2) 42-ci sətirə (index 41) qədər: B (col 1) = əsl ad, C (col 2) = ləqəb
   const managers = [];
   for (let r = 2; r < Math.min(42, matrix.length); r++) {
     const row = matrix[r] || [];
@@ -1545,9 +1455,7 @@ function parseScheduleCsv(csvText) {
       const candidates = [normName(m.realName), normName(m.nickname)].filter(Boolean);
       if (candidates.includes(myNorm)) return "exact";
       const myTokens = myNorm.split(" ").filter(w => w.length >= 2);
-      if (candidates.some(c => c.includes(myNorm) || myNorm.includes(c) || (myTokens.length > 0 && myTokens.some(tok => c.split(" ").includes(tok))))) {
-        return "partial";
-      }
+      if (candidates.some(c => c.includes(myNorm) || myNorm.includes(c) || (myTokens.length > 0 && myTokens.some(tok => c.split(" ").includes(tok))))) return "partial";
       return null;
     };
     const exact = managers.find(m => matchCandidate(m) === "exact");
@@ -1593,17 +1501,12 @@ function renderScheduleView() {
   if (monthWrap) monthWrap.style.display = scheduleState.monthOpen ? "block" : "none";
   if (monthArrow) monthArrow.textContent = scheduleState.monthOpen ? "▲ Gizlət" : "▼ Göstər";
 
-  if (tlWrap && tlName) {
-    tlName.textContent = scheduleState.selectedTeam;
-    tlWrap.style.display = "block";
-  }
+  if (tlWrap && tlName) { tlName.textContent = scheduleState.selectedTeam; tlWrap.style.display = "block"; }
 
   if (teamSel) {
     teamSel.innerHTML = "";
     scheduleState.teams.forEach(tName => {
-      const opt = document.createElement("option");
-      opt.value = tName;
-      opt.textContent = tName;
+      const opt = document.createElement("option"); opt.value = tName; opt.textContent = tName;
       if (tName === scheduleState.selectedTeam) opt.selected = true;
       teamSel.appendChild(opt);
     });
@@ -1616,8 +1519,7 @@ function renderScheduleView() {
   if (mgrSel) {
     mgrSel.innerHTML = "";
     teamManagers.forEach(m => {
-      const opt = document.createElement("option");
-      opt.value = m.name;
+      const opt = document.createElement("option"); opt.value = m.name;
       opt.textContent = m.nickname ? `${m.name} (${m.nickname})` : m.name;
       if (mgr && m.name === mgr.name) opt.selected = true;
       mgrSel.appendChild(opt);
@@ -1626,14 +1528,11 @@ function renderScheduleView() {
 
   if (dateSel) {
     dateSel.innerHTML = "";
-    const defOpt = document.createElement("option");
-    defOpt.value = "default";
-    defOpt.textContent = "Dünən / Bu gün / Sabah";
+    const defOpt = document.createElement("option"); defOpt.value = "default"; defOpt.textContent = "Dünən / Bu gün / Sabah";
     if (scheduleState.selectedDateCol === "default") defOpt.selected = true;
     dateSel.appendChild(defOpt);
     scheduleState.days.forEach(d => {
-      const opt = document.createElement("option");
-      opt.value = String(d.col);
+      const opt = document.createElement("option"); opt.value = String(d.col);
       opt.textContent = `${d.label}${d.weekday ? " (" + d.weekday + ")" : ""}`;
       if (String(scheduleState.selectedDateCol) === String(d.col)) opt.selected = true;
       dateSel.appendChild(opt);
@@ -1737,6 +1636,17 @@ function renderScheduleView() {
   }
 }
 
+async function ensureScheduleLoaded() {
+  if (scheduleState.loaded) return true;
+  try {
+    const csv = await fetchCsv(SCHEDULE_CSV_URL);
+    parseScheduleCsv(csv);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function openScheduleUI(forceRefresh = false) {
   showScreen("schedule-ui");
   const loadEl = document.getElementById("sched-loading");
@@ -1768,19 +1678,12 @@ async function openScheduleUI(forceRefresh = false) {
 
 const btnOpenSchedule = document.getElementById("btn-open-schedule");
 if (btnOpenSchedule) btnOpenSchedule.addEventListener("click", () => openScheduleUI(false));
-
 const btnCloseSchedule = document.getElementById("close-schedule-btn");
 if (btnCloseSchedule) btnCloseSchedule.addEventListener("click", () => { showScreen("main-ui"); });
-
 const btnRefreshSchedule = document.getElementById("btn-refresh-schedule");
 if (btnRefreshSchedule) btnRefreshSchedule.addEventListener("click", () => openScheduleUI(true));
-
 const btnToggleMonthGrid = document.getElementById("btn-toggle-month-grid");
-if (btnToggleMonthGrid) btnToggleMonthGrid.addEventListener("click", () => {
-  scheduleState.monthOpen = !scheduleState.monthOpen;
-  renderScheduleView();
-});
-
+if (btnToggleMonthGrid) btnToggleMonthGrid.addEventListener("click", () => { scheduleState.monthOpen = !scheduleState.monthOpen; renderScheduleView(); });
 const schedTeamSel = document.getElementById("sched-team-select");
 if (schedTeamSel) schedTeamSel.addEventListener("change", (e) => {
   scheduleState.selectedTeam = e.target.value;
@@ -1788,18 +1691,328 @@ if (schedTeamSel) schedTeamSel.addEventListener("change", (e) => {
   scheduleState.selectedMgrName = firstInTeam ? firstInTeam.name : "";
   renderScheduleView();
 });
-
 const schedMgrSel = document.getElementById("sched-manager-select");
-if (schedMgrSel) schedMgrSel.addEventListener("change", (e) => {
-  scheduleState.selectedMgrName = e.target.value;
-  renderScheduleView();
-});
-
+if (schedMgrSel) schedMgrSel.addEventListener("change", (e) => { scheduleState.selectedMgrName = e.target.value; renderScheduleView(); });
 const schedDateSel = document.getElementById("sched-date-select");
-if (schedDateSel) schedDateSel.addEventListener("change", (e) => {
-  scheduleState.selectedDateCol = e.target.value;
-  renderScheduleView();
-});
+if (schedDateSel) schedDateSel.addEventListener("change", (e) => { scheduleState.selectedDateCol = e.target.value; renderScheduleView(); });
+
+// ============================================================
+// 🏆 REYTİNG MODULU (5 dəq fasilə filtri + Qrafikdən Smen + Gündəlik yenilənmə)
+// ============================================================
+let ratingState = {
+  recordText: "",
+  rows: [],
+  selectedShift: "AUTO"
+};
+
+function getTodayDateDDMMYYYY() {
+  const now = new Date();
+  return `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.${now.getFullYear()}`;
+}
+
+function normalizeShiftStart(rawShift) {
+  const s = String(rawShift || "").trim();
+  if (!s) return "Digər";
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (m) return `${m[1].padStart(2, "0")}:${m[2]}`;
+  return s;
+}
+
+function getTodayShiftForUserName(userName) {
+  if (!scheduleState.loaded || !userName) return "Digər";
+  const todayObj = findDayColByDate(new Date());
+  if (!todayObj) return "Digər";
+  const target = normName(userName);
+  if (!target) return "Digər";
+
+  let mgr = scheduleState.managers.find(m => normName(m.realName) === target || normName(m.nickname) === target);
+  if (!mgr) {
+    const tokens = target.split(" ").filter(w => w.length >= 2);
+    mgr = scheduleState.managers.find(m => {
+      const cands = [normName(m.realName), normName(m.nickname)].filter(Boolean);
+      return cands.some(c => c.includes(target) || target.includes(c) || (tokens.length > 0 && tokens.some(tok => c.split(" ").includes(tok))));
+    });
+  }
+  if (!mgr) return "Digər";
+  const rawShift = mgr.shifts[todayObj.col] || "";
+  return normalizeShiftStart(rawShift);
+}
+
+// Hər ardıcıl ID arasında 5 dəqiqədən (300,000 ms) çox ara fasilə sayılır
+function calculateActiveSpeed(timestamps, count) {
+  if (!count || count <= 0) return "0 / saat";
+  if (!Array.isArray(timestamps) || timestamps.length < 2) return `${count} / saat`;
+  const MAX_GAP_MS = 5 * 60 * 1000; // 5 dəqiqə
+  let activeMs = 0;
+  for (let i = 1; i < timestamps.length; i++) {
+    const diff = Math.max(0, timestamps[i] - timestamps[i - 1]);
+    activeMs += Math.min(diff, MAX_GAP_MS);
+  }
+  const activeHours = Math.max(activeMs / 3600000, 1 / 60); // minimum 1 dəqiqə
+  const perHour = count / activeHours;
+  return `${perHour >= 10 ? Math.round(perHour) : perHour.toFixed(1)} / saat`;
+}
+
+async function recordPromoCopyForRating() {
+  if (!managerName) return;
+  const todayStr = getTodayDateDDMMYYYY();
+  if (!ratingTracker || ratingTracker.date !== todayStr) {
+    ratingTracker = { date: todayStr, ids: [], timestamps: [] };
+  }
+
+  const cleanId = extractDigitsOnly(pageLicenseID);
+  const keyId = (cleanId && pageLicenseID !== "Axtarılır..." && pageLicenseID !== "Tapılmadı") ? cleanId : `NOID_${Date.now()}`;
+
+  if (ratingTracker.ids.includes(keyId)) return; // Eyni müştəri ID-si gün ərzində 1 dəfə sayılır
+
+  ratingTracker.ids.push(keyId);
+  ratingTracker.timestamps.push(Date.now());
+  try { chrome.storage.local.set({ savedRatingTracker: ratingTracker }); } catch (e) {}
+
+  const count = ratingTracker.ids.length;
+  const speed = calculateActiveSpeed(ratingTracker.timestamps, count);
+
+  try {
+    await fetch(FEEDBACK_SERVER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "logRating",
+        user: managerName,
+        count,
+        speed,
+        date: todayStr
+      })
+    });
+    setTimeout(refreshTopRatingPill, 1200);
+  } catch (e) {}
+}
+
+async function fetchRatingSheetData() {
+  const freshUrl = `${RATING_CSV_URL}&_t=${Date.now()}`;
+  const csv = await fetchCsv(freshUrl);
+  delete csvCache[freshUrl];
+  const matrix = parseCsvMatrix(csv);
+  const todayStr = getTodayDateDDMMYYYY();
+  const recordText = (matrix && matrix[1] && matrix[1][5]) ? String(matrix[1][5]).trim() : "";
+  const rows = [];
+
+  for (let i = 1; i < matrix.length; i++) {
+    const r = matrix[i] || [];
+    const name = String(r[1] || "").trim();
+    if (!name) continue;
+    const dateVal = String(r[4] || "").trim();
+    if (dateVal && dateVal !== todayStr) continue;
+    rows.push({
+      rank: parseInt(r[0], 10) || i,
+      name,
+      count: parseInt(r[2], 10) || 0,
+      speed: String(r[3] || "0 / saat").trim(),
+      date: dateVal || todayStr,
+      shift: getTodayShiftForUserName(name)
+    });
+  }
+
+  rows.sort((a, b) => (b.count !== a.count ? b.count - a.count : (parseFloat(b.speed) || 0) - (parseFloat(a.speed) || 0)));
+  ratingState.recordText = recordText;
+  ratingState.rows = rows;
+  return ratingState;
+}
+
+async function refreshTopRatingPill() {
+  const pill = document.getElementById("top-rank-pill");
+  if (!pill || !managerName) return;
+  try {
+    await ensureScheduleLoaded();
+    const data = await fetchRatingSheetData();
+    const myShift = getTodayShiftForUserName(managerName);
+    const sameShiftRows = data.rows.filter(r => r.shift === myShift);
+    const myIdx = sameShiftRows.findIndex(r => normName(r.name) === normName(managerName));
+    if (myIdx !== -1) {
+      pill.textContent = `#${myIdx + 1}`;
+      pill.style.display = "inline-block";
+    } else {
+      pill.style.display = "none";
+    }
+  } catch (e) {}
+}
+
+function renderRatingView() {
+  const recBox = document.getElementById("rating-record-box");
+  const tabsBox = document.getElementById("rating-shift-tabs");
+  const listBox = document.getElementById("rating-list-box");
+  if (!listBox || !tabsBox) return;
+
+  if (recBox) {
+    if (ratingState.recordText) {
+      recBox.innerHTML = `👑 <b>Rekord:</b> ${escapeHtml(ratingState.recordText)}`;
+      recBox.style.display = "block";
+    } else {
+      recBox.style.display = "none";
+    }
+  }
+
+  const myShift = getTodayShiftForUserName(managerName);
+  const shiftsSet = new Set();
+  if (myShift && myShift !== "Digər") shiftsSet.add(myShift);
+  ratingState.rows.forEach(r => { if (r.shift) shiftsSet.add(r.shift); });
+  const shiftList = Array.from(shiftsSet).sort();
+
+  if (ratingState.selectedShift === "AUTO") {
+    ratingState.selectedShift = (myShift && shiftList.includes(myShift)) ? myShift : (shiftList[0] || "ALL");
+  }
+
+  tabsBox.innerHTML = "";
+  const tabKeys = [...shiftList, "ALL"];
+  tabKeys.forEach(sh => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rating-shift-tab" + (ratingState.selectedShift === sh ? " active" : "");
+    btn.textContent = sh === "ALL" ? "🌐 Hamısı" : (sh === myShift ? `⭐ ${sh} (Mənim)` : `🕒 ${sh}`);
+    btn.onclick = () => { ratingState.selectedShift = sh; renderRatingView(); };
+    tabsBox.appendChild(btn);
+  });
+
+  const filtered = ratingState.selectedShift === "ALL"
+    ? ratingState.rows
+    : ratingState.rows.filter(r => r.shift === ratingState.selectedShift);
+
+  if (filtered.length === 0) {
+    listBox.innerHTML = `<div class="info-box" style="text-align:center;">Bu gün bu smen üzrə hələ qeyd yoxdur.</div>`;
+    return;
+  }
+
+  const myNorm = normName(managerName);
+  listBox.innerHTML = filtered.map((row, idx) => {
+    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+    const isMe = myNorm && normName(row.name) === myNorm;
+    return `<div class="rating-row ${isMe ? "me" : ""}">
+      <div class="rating-rank">${medal}</div>
+      <div class="rating-name">
+        ${escapeHtml(row.name)}
+        <div style="font-size:9.5px; color:var(--info-text); font-weight:600;">Smen: ${escapeHtml(row.shift)}</div>
+      </div>
+      <div class="rating-meta">
+        <div class="rating-count-badge">${row.count} ID</div>
+        <div class="rating-speed-txt">⚡ ${escapeHtml(row.speed)}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function openRatingUI(forceRefresh = false) {
+  showScreen("rating-ui");
+  const listBox = document.getElementById("rating-list-box");
+  if (listBox) listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Reyting yüklənir...</div>`;
+  if (forceRefresh) {
+    delete csvCache[SCHEDULE_CSV_URL];
+    scheduleState.loaded = false;
+  }
+  try {
+    await ensureScheduleLoaded();
+    await fetchRatingSheetData();
+    ratingState.selectedShift = "AUTO";
+    renderRatingView();
+    refreshTopRatingPill();
+  } catch (err) {
+    if (listBox) listBox.innerHTML = `<div class="info-box" style="color:var(--btn-danger);">❌ Yüklənmədi: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+const btnOpenRating = document.getElementById("btn-open-rating");
+if (btnOpenRating) btnOpenRating.addEventListener("click", () => openRatingUI(false));
+const btnRefreshRating = document.getElementById("btn-refresh-rating");
+if (btnRefreshRating) btnRefreshRating.addEventListener("click", () => openRatingUI(true));
+const btnCloseRating = document.getElementById("close-rating-btn");
+if (btnCloseRating) btnCloseRating.addEventListener("click", () => showScreen("main-ui"));
+
+// ============================================================
+// 📚 MƏLUMAT & LİNKLƏR MODULU (Update Sheet I5:I100 Ad, J5:J100 Link)
+// ============================================================
+async function openInfoUI(forceRefresh = false) {
+  showScreen("info-ui");
+  const listBox = document.getElementById("info-list-box");
+  const msgEl = document.getElementById("info-status-msg");
+  if (msgEl && !forceRefresh) msgEl.textContent = "";
+  if (listBox) listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Məlumatlar yüklənir...</div>`;
+
+  try {
+    const freshUrl = `${WHATSNEW_CSV_URL}&_t=${Date.now()}`;
+    const csv = await fetchCsv(freshUrl);
+    delete csvCache[freshUrl];
+    const matrix = parseCsvMatrix(csv);
+    const items = [];
+    for (let r = 4; r < Math.min(100, matrix.length); r++) {
+      const row = matrix[r] || [];
+      const title = String(row[8] || "").trim(); // I sütunu
+      const link = String(row[9] || "").trim();  // J sütunu
+      if (title || link) items.push({ title: title || link, link });
+    }
+
+    if (items.length === 0) {
+      if (listBox) listBox.innerHTML = `<div class="info-box" style="text-align:center;">Hələ heç bir məlumat əlavə edilməyib.</div>`;
+      return;
+    }
+
+    if (listBox) {
+      listBox.innerHTML = items.map(it => {
+        const safeHref = /^https?:\/\//i.test(it.link) ? it.link : (it.link ? `https://${it.link}` : "#");
+        return `<div class="info-link-card">
+          <div style="flex:1; min-width:0;">
+            <div class="info-link-title">${escapeHtml(it.title)}</div>
+            ${it.link ? `<div class="info-link-url">${escapeHtml(it.link)}</div>` : ""}
+          </div>
+          ${it.link ? `<a class="info-open-btn" href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer">Aç ↗</a>` : ""}
+        </div>`;
+      }).join("");
+    }
+  } catch (err) {
+    if (listBox) listBox.innerHTML = `<div class="info-box" style="color:var(--btn-danger);">❌ Yüklənmədi: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+const btnOpenInfo = document.getElementById("btn-open-info");
+if (btnOpenInfo) btnOpenInfo.addEventListener("click", () => openInfoUI(false));
+const btnRefreshInfo = document.getElementById("btn-refresh-info");
+if (btnRefreshInfo) btnRefreshInfo.addEventListener("click", () => openInfoUI(true));
+const btnCloseInfo = document.getElementById("close-info-btn");
+if (btnCloseInfo) btnCloseInfo.addEventListener("click", () => showScreen("main-ui"));
+
+const btnAddInfo = document.getElementById("btn-add-info");
+if (btnAddInfo) {
+  btnAddInfo.addEventListener("click", async () => {
+    const titleInp = document.getElementById("info-title-input");
+    const linkInp = document.getElementById("info-link-input");
+    const msgEl = document.getElementById("info-status-msg");
+    const title = titleInp ? titleInp.value.trim() : "";
+    const link = linkInp ? linkInp.value.trim() : "";
+
+    if (!title || !link) {
+      if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "⚠️ Məlumatın adını və linki daxil edin."; }
+      return;
+    }
+
+    btnAddInfo.disabled = true;
+    if (msgEl) { msgEl.style.color = "var(--ticket-ink)"; msgEl.textContent = "⏳ Əlavə edilir..."; }
+
+    try {
+      const resp = await fetch(FEEDBACK_SERVER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "addInfo", title, link })
+      });
+      if (!resp.ok) throw new Error("Server status " + resp.status);
+      if (titleInp) titleInp.value = "";
+      if (linkInp) linkInp.value = "";
+      if (msgEl) { msgEl.style.color = "var(--success-green)"; msgEl.textContent = "✅ Məlumat əlavə edildi!"; }
+      setTimeout(() => openInfoUI(true), 800);
+    } catch (err) {
+      if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "❌ Xəta: " + err.message; }
+    } finally {
+      btnAddInfo.disabled = false;
+    }
+  });
+}
 
 // ============================================================
 // 📊 GÜNDƏLİK PERFORMANS MODULU
@@ -2104,7 +2317,7 @@ if (nqClearAll) nqClearAll.addEventListener("click", () => {
 });
 
 // ============================================================
-// 🎯 AYLİQ PLAN MODULU (UP və Reactivation üçün Gündəlik Hədəf)
+// 🎯 AYLİQ PLAN MODULU
 // ============================================================
 function getRemainingDaysInMonth() {
   const now = new Date();
@@ -2309,7 +2522,7 @@ document.getElementById("btn-toggle-plan-edit").addEventListener("click", () => 
 
 const btnSide = document.getElementById("btn-side");
 if (btnSide) btnSide.addEventListener("click", async () => {
-  closeLeftTabbar();
+  closeRadialMenu();
   try { await chrome.sidePanel.open({ windowId: chrome.windows.WINDOW_ID_CURRENT }); if (window.self === window.top) window.close(); return; } catch (e) {}
   try { const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }); if (tab && chrome.sidePanel) { await chrome.sidePanel.open({ windowId: tab.windowId }); if (window.self === window.top) window.close(); } } catch (e) {}
 });
@@ -2815,30 +3028,21 @@ function applyTopNewBannerState(a2Text, b2Text, hasUnreadA2) {
   const m2 = document.getElementById("urgent-marquee-text-2");
 
   const hasB2 = Boolean(b2Text);
-  if (marqueeBar) {
-    marqueeBar.classList.toggle("active", hasB2);
-  }
+  if (marqueeBar) marqueeBar.classList.toggle("active", hasB2);
   if (m1 && m2) {
     const line = hasB2 ? `⚡ ${b2Text}   •   ` : "";
     m1.textContent = line;
     m2.textContent = line;
   }
 
-  if (banner) {
-    banner.classList.toggle("has-new", Boolean(hasUnreadA2));
-  }
-  if (badge) {
-    badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
-  }
+  if (banner) banner.classList.toggle("has-new", Boolean(hasUnreadA2));
+  if (badge) badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
 }
 
 async function checkWhatsNewBadge() {
   try {
     const { a2, b2 } = await fetchWhatsNewSheetData();
-    if (!a2) {
-      applyTopNewBannerState("", b2, false);
-      return;
-    }
+    if (!a2) { applyTopNewBannerState("", b2, false); return; }
     chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
       const unread = !chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== a2);
       applyTopNewBannerState(a2, b2, unread);
@@ -2855,21 +3059,13 @@ async function openWhatsNewUI(forceRefresh = false) {
 
   try {
     const { a2, b2 } = await fetchWhatsNewSheetData();
-    if (a2) {
-      try { chrome.storage.local.set({ lastSeenWhatsNew: a2 }); } catch (e) {}
-    }
+    if (a2) { try { chrome.storage.local.set({ lastSeenWhatsNew: a2 }); } catch (e) {} }
     applyTopNewBannerState(a2, b2, false);
 
     let html = "";
-    if (b2) {
-      html += `<div class="wn-item" style="border-left-color:#ef4444;">
-        <div class="wn-ver"><span style="color:#fca5a5;">⚡ Müdiriyyətdən Vacib Məlumat (B2)</span></div>
-        <div class="wn-content">${escapeHtml(b2)}</div>
-      </div>`;
-    }
     if (a2) {
       html += `<div class="wn-item">
-        <div class="wn-ver"><span>📢 Son Yeniləmə Məlumatı (A2)</span></div>
+        <div class="wn-ver"><span>📢 Son Yeniləmə Məlumatı</span></div>
         <div class="wn-content">${escapeHtml(a2)}</div>
       </div>`;
     }
@@ -2880,13 +3076,12 @@ async function openWhatsNewUI(forceRefresh = false) {
 }
 
 setInterval(checkWhatsNewBadge, 180000);
+setInterval(refreshTopRatingPill, 180000);
 
 const btnOpenWhatsNew = document.getElementById("top-new-banner");
 if (btnOpenWhatsNew) btnOpenWhatsNew.addEventListener("click", () => openWhatsNewUI(false));
-
 const btnRefreshWhatsNew = document.getElementById("btn-refresh-whatsnew");
 if (btnRefreshWhatsNew) btnRefreshWhatsNew.addEventListener("click", () => openWhatsNewUI(true));
-
 const btnCloseWhatsNew = document.getElementById("close-whatsnew-btn");
 if (btnCloseWhatsNew) btnCloseWhatsNew.addEventListener("click", () => { showScreen("main-ui"); });
 
@@ -2903,7 +3098,6 @@ function openFeedbackUI() {
 
 const btnOpenFeedback = document.getElementById("btn-open-feedback");
 if (btnOpenFeedback) btnOpenFeedback.addEventListener("click", openFeedbackUI);
-
 const btnCloseFeedback = document.getElementById("close-feedback-btn");
 if (btnCloseFeedback) btnCloseFeedback.addEventListener("click", () => { showScreen("main-ui"); });
 
