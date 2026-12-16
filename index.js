@@ -114,7 +114,6 @@ function hideAllSubScreens() {
   });
 }
 
-// Yalnız əsas ekranda (main-ui + step1) göstəriləcək hissələri idarə edir
 function updateHomeOnlyVisibility() {
   const setupVisible = document.getElementById("setup-screen")?.style.display === "block";
   const mainVisible = document.getElementById("main-ui")?.style.display === "block";
@@ -189,6 +188,8 @@ let pageLicenseID = "", pageStatusText = "", pageNextStatusName = "", managerNam
 let pageVipStats = { maintenance: "", nextAmount: "", daysLeft: "", nextStatus: "" };
 let pageLastDepositDays = null, pageLastDepositStr = "";
 let etirazList = [];
+let etirazUsage = {};
+let quickTemplatesUsage = {};
 let editingEtirazIndex = -1;
 let customTitles = [], currentSelectedTitle = "";
 let remindersList = [], levelSettings = { senior: [], middle: [] };
@@ -212,6 +213,14 @@ const defaultTplComment = "[Bölmə] [Təklif] SATIŞI [Etiraz] [KS] [Əməliyya
 let globalTemplates = { sms: defaultTplSms, wa: defaultTplWa, email: defaultTplEmail, comment: defaultTplComment };
 let globalLinks = { sms: "[$autologin_casino]", wa: "[$autologin_casino]", email: "http://bert.p784up529.com/", alt: "http://bert.p784up529.com/" };
 const csvCache = {};
+let csvSaveTimer = null;
+
+function scheduleCsvCachePersist() {
+  clearTimeout(csvSaveTimer);
+  csvSaveTimer = setTimeout(() => {
+    try { chrome.storage.local.set({ savedCsvCache: csvCache }); } catch (e) {}
+  }, 500);
+}
 
 const resultBox = document.getElementById("result-box"), backBtn = document.getElementById("back-btn"), resetBtn = document.getElementById("reset-btn");
 const licenseDisplay = document.getElementById("license-display"), statusDisplay = document.getElementById("status-display");
@@ -262,6 +271,7 @@ try {
     if (changes.folderNotes || changes.activeFolder) nqLoadNotes();
     if (changes.folders || changes.activeFolder) nqRenderFolders();
     if (changes.savedDailyPerfLog) { dailyPerfLog = changes.savedDailyPerfLog.newValue || {}; renderDailyPerf(); }
+    if (changes.savedQuickTemplatesUsage) { quickTemplatesUsage = changes.savedQuickTemplatesUsage.newValue || {}; renderQuickTemplates(); }
     if (changes.activatedKey && changes.activatedKey.newValue) {
       chrome.storage.local.get(["managerName", "activatedKey", "activatedDeviceId", "extDeviceId"], (d) => {
         if (d.managerName && d.activatedKey && d.activatedDeviceId === d.extDeviceId) {
@@ -393,6 +403,11 @@ try {
     const oldHistKeys = Object.keys(data).filter(k => k.startsWith("hist_") || k === "dbCheckedToday" || k === "savedAutoPilotConfig");
     if (oldHistKeys.length > 0) chrome.storage.local.remove(oldHistKeys);
 
+    // Keşlənmiş CSV-ləri dərhal yaddaşa yüklə (0 ms açılış)
+    if (data.savedCsvCache && typeof data.savedCsvCache === "object") {
+      Object.assign(csvCache, data.savedCsvCache);
+    }
+
     if (data.appLang) { currentLang = data.appLang; const ls = document.getElementById("lang-select"); if (ls) ls.value = currentLang; }
     if (data.appTheme) applyTheme(data.appTheme); else applyTheme((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light');
 
@@ -425,8 +440,9 @@ try {
     if (data.savedPlanConfig) planConfig = mergePlanConfig(data.savedPlanConfig);
     if (data.savedDailyPerfLog) dailyPerfLog = data.savedDailyPerfLog;
     if (data.savedRatingTracker) ratingTracker = data.savedRatingTracker;
+    if (data.savedEtirazUsage && typeof data.savedEtirazUsage === "object") etirazUsage = data.savedEtirazUsage;
+    if (data.savedQuickTemplatesUsage && typeof data.savedQuickTemplatesUsage === "object") quickTemplatesUsage = data.savedQuickTemplatesUsage;
 
-    // Etiraz siyahısı (həm defoltlar, həm istifadəçinin yaratdıqları redaktə/silinə bilir)
     if (Array.isArray(data.savedEtirazList)) {
       etirazList = data.savedEtirazList;
     } else {
@@ -439,6 +455,10 @@ try {
     currentSelectedTitle = data.savedSelectedTitle || "";
 
     applyTranslations();
+    renderQuickTemplates();
+
+    // Arxa planda bütün cədvəlləri dərhal paralel yenilə (gözləmə olmadan)
+    preloadAllSheetsInBackground(true);
 
     getOrCreateDeviceId().then((deviceId) => {
       if (data.managerName && data.activatedKey && data.activatedDeviceId === deviceId) {
@@ -536,16 +556,17 @@ if (smBtn) smBtn.addEventListener("click", async () => {
 
 const btnClearCacheMain = document.getElementById("btn-clear-cache-main");
 if (btnClearCacheMain) {
-  btnClearCacheMain.addEventListener("click", () => {
+  btnClearCacheMain.addEventListener("click", async () => {
     closeRadialMenu();
-    for (const k in csvCache) delete csvCache[k];
-    scheduleState.loaded = false;
     const orig = btnClearCacheMain.innerText;
+    btnClearCacheMain.innerText = "⏳ Yenilənir...";
+    await preloadAllSheetsInBackground(true);
+    scheduleState.loaded = false;
+    await ensureScheduleLoaded(true);
+    await checkWhatsNewBadge();
+    await refreshTopRatingPill();
     btnClearCacheMain.innerText = "✅ Yeniləndi";
     setTimeout(() => { btnClearCacheMain.innerText = orig; }, 1500);
-    arxaPlandaYavasYukle();
-    checkWhatsNewBadge();
-    refreshTopRatingPill();
   });
 }
 
@@ -676,7 +697,13 @@ const tsBtn = document.getElementById("theme-select");
 if (tsBtn) tsBtn.addEventListener("change", (e) => { const th = e.target.value; applyTheme(th); try { chrome.storage.local.set({ appTheme: th }); } catch (err) {} });
 
 function saveEtirazList() {
-  try { chrome.storage.local.set({ savedEtirazList: etirazList }); } catch (err) {}
+  try { chrome.storage.local.set({ savedEtirazList: etirazList, savedEtirazUsage: etirazUsage }); } catch (err) {}
+}
+
+function bumpEtirazUsage(val) {
+  if (!val) return;
+  etirazUsage[val] = (etirazUsage[val] || 0) + 1;
+  try { chrome.storage.local.set({ savedEtirazUsage: etirazUsage }); } catch (e) {}
 }
 
 function syncEtirazActiveStates() {
@@ -696,7 +723,11 @@ function renderEtirazListesi() {
   list.innerHTML = "";
   const selectedArr = Array.isArray(secim.etiraz) ? secim.etiraz : [];
 
-  etirazList.forEach((text, index) => {
+  // Ən çox istifadə olunan etiraz şablonları avtomatik yuxarıda sıralanır
+  const sortedItems = etirazList.map((text, idx) => ({ text, idx, count: etirazUsage[text] || 0 }))
+    .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.idx - b.idx));
+
+  sortedItems.forEach(({ text, idx, count }) => {
     const isSelected = selectedArr.includes(text);
     const wrap = document.createElement("div");
     wrap.className = "etiraz-wrapper" + (isSelected ? " active" : "");
@@ -719,6 +750,14 @@ function renderEtirazListesi() {
     const actions = document.createElement("div");
     actions.className = "etiraz-row-actions";
 
+    if (count > 0) {
+      const cntBadge = document.createElement("span");
+      cntBadge.className = "etiraz-usage-pill";
+      cntBadge.textContent = `×${count}`;
+      cntBadge.title = `İstifadə sayı: ${count}`;
+      actions.appendChild(cntBadge);
+    }
+
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "edit-etiraz-btn";
@@ -726,7 +765,7 @@ function renderEtirazListesi() {
     editBtn.title = "Redaktə et";
     editBtn.onclick = (e) => {
       e.stopPropagation();
-      editingEtirazIndex = index;
+      editingEtirazIndex = idx;
       const box = document.getElementById("custom-etiraz-box");
       const inp = document.getElementById("custom-etiraz-input");
       const lbl = document.getElementById("custom-etiraz-label");
@@ -758,7 +797,8 @@ function renderEtirazListesi() {
           }
         }, 2000);
       } else {
-        etirazList.splice(index, 1);
+        etirazList.splice(idx, 1);
+        delete etirazUsage[text];
         secim.etiraz = (secim.etiraz || []).filter(item => item !== text);
         saveEtirazList();
         renderEtirazListesi();
@@ -769,6 +809,101 @@ function renderEtirazListesi() {
     wrap.appendChild(actions);
     list.appendChild(wrap);
   });
+}
+
+// ============================================================
+// ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR (AŞAĞIDA YIĞILIR — 1 KLİK)
+// ============================================================
+function recordQuickTemplateUsage(tpl) {
+  if (!tpl || !tpl.key) return;
+  const existing = quickTemplatesUsage[tpl.key] || { ...tpl, count: 0 };
+  quickTemplatesUsage[tpl.key] = {
+    ...existing,
+    ...tpl,
+    count: (existing.count || 0) + 1,
+    lastUsed: Date.now()
+  };
+  try { chrome.storage.local.set({ savedQuickTemplatesUsage: quickTemplatesUsage }); } catch (e) {}
+  renderQuickTemplates();
+}
+
+function renderQuickTemplates() {
+  const sec = document.getElementById("quick-templates-section");
+  const grid = document.getElementById("quick-templates-grid");
+  if (!sec || !grid) return;
+
+  const list = Object.values(quickTemplatesUsage || {})
+    .filter(x => x && x.key && (x.count || 0) > 0)
+    .sort((a, b) => (b.count !== a.count ? b.count - a.count : (b.lastUsed || 0) - (a.lastUsed || 0)));
+
+  if (list.length === 0) {
+    sec.style.display = "none";
+    return;
+  }
+
+  sec.style.display = "block";
+  grid.innerHTML = "";
+  list.slice(0, 8).forEach(tpl => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "quick-tpl-btn";
+    btn.innerHTML = `
+      <div class="quick-tpl-info">
+        <div class="quick-tpl-title">${escapeHtml(tpl.label)}</div>
+        <div class="quick-tpl-sub">${escapeHtml(tpl.sub || tpl.actionType || "")}</div>
+      </div>
+      <span class="quick-tpl-count">🔥 ${tpl.count}</span>
+    `;
+    btn.onclick = () => runQuickTemplate(tpl);
+    grid.appendChild(btn);
+  });
+}
+
+const btnResetQuickTpl = document.getElementById("btn-reset-quick-tpl");
+if (btnResetQuickTpl) {
+  btnResetQuickTpl.addEventListener("click", () => {
+    if (btnResetQuickTpl.getAttribute("data-confirm") !== "true") {
+      btnResetQuickTpl.textContent = "Əminsiniz?";
+      btnResetQuickTpl.setAttribute("data-confirm", "true");
+      setTimeout(() => {
+        btnResetQuickTpl.textContent = "↺ Sıfırla";
+        btnResetQuickTpl.removeAttribute("data-confirm");
+      }, 2500);
+    } else {
+      quickTemplatesUsage = {};
+      try { chrome.storage.local.set({ savedQuickTemplatesUsage: {} }); } catch (e) {}
+      btnResetQuickTpl.textContent = "↺ Sıfırla";
+      btnResetQuickTpl.removeAttribute("data-confirm");
+      renderQuickTemplates();
+    }
+  });
+}
+
+async function runQuickTemplate(tpl) {
+  if (!tpl) return;
+  secim = {
+    ks: tpl.ks || "",
+    actionType: tpl.actionType || "Aktivləşdirmə",
+    etiraz: [],
+    bolme: tpl.bolme || "",
+    muddet: tpl.muddet || "",
+    nolikCat: tpl.nolikCat || ""
+  };
+  stepHistory = ["step1"];
+  syncEtirazActiveStates();
+
+  if (tpl.mode === "2ks_noanswer" && tpl.noAnswerCol) {
+    await run2ksNoAnswerCol(tpl.noAnswerCol, tpl.noAnswerName || `Oyun ${tpl.noAnswerCol}`);
+  } else if (tpl.mode === "ikili_kazino") {
+    secim.muddet = "90 gün / Ortalama";
+    await ikiliKazinoHesabla(secim.ks);
+  } else if (tpl.mode === "nolik_previp") {
+    await executeNolikFlow("previp", tpl.muddet || "14gun");
+  } else if (tpl.mode === "nolik_7gun_game") {
+    await runNolik7Game(tpl.gameKey || "game1");
+  } else {
+    await promonuGetir();
+  }
 }
 
 const tg = document.getElementById("set-target-group"), sfFaiz = document.getElementById("set-faiz"), sfWager = document.getElementById("set-wager");
@@ -1314,7 +1449,7 @@ document.addEventListener("click", (e) => {
     const val = tickBoxEl.getAttribute("data-val");
     if (!Array.isArray(secim.etiraz)) secim.etiraz = [];
     if (secim.etiraz.includes(val)) secim.etiraz = secim.etiraz.filter(item => item !== val);
-    else secim.etiraz.push(val);
+    else { secim.etiraz.push(val); bumpEtirazUsage(val); }
     syncEtirazActiveStates(); saveState();
     return;
   }
@@ -1324,6 +1459,7 @@ document.addEventListener("click", (e) => {
     const val = etirazBtnEl.getAttribute("data-val");
     if (!Array.isArray(secim.etiraz)) secim.etiraz = [];
     if (!secim.etiraz.includes(val)) secim.etiraz.push(val);
+    bumpEtirazUsage(val);
     syncEtirazActiveStates();
     const cb = document.getElementById("custom-etiraz-box"); if (cb) cb.style.display = "none";
     editingEtirazIndex = -1;
@@ -1331,49 +1467,84 @@ document.addEventListener("click", (e) => {
   }
 });
 
-async function fetchCsv(link) {
-  if (csvCache[link]) return csvCache[link];
+// ============================================================
+// ⚡ GÖZLƏMƏSİZ CSV KEŞİ VƏ PARALEL ARXA PLAN YÜKLƏMƏSİ
+// ============================================================
+function getAllSheetLinks() {
+  const set = new Set();
+  Object.values(promoBaza).forEach(h => { if (h.link) set.add(h.link); });
+  set.add(nolik7Link);
+  set.add(nolik14Link);
+  set.add(nolikSeniorLink);
+  set.add(noAnswer2ksLink);
+  set.add(SCHEDULE_CSV_URL);
+  set.add(WHATSNEW_CSV_URL);
+  set.add(RATING_CSV_URL);
+  return Array.from(set);
+}
+
+async function fetchCsv(link, forceNetwork = false) {
+  if (!forceNetwork && csvCache[link]) return csvCache[link];
+  const fetchUrl = forceNetwork ? `${link}${link.includes("?") ? "&" : "?"}_t=${Date.now()}` : link;
   try {
-    const response = await fetch(link, { cache: "no-store" }); if (!response.ok) throw new Error("Server xətası " + response.status);
-    const text = await response.text(); if (text.includes("<html") || text.includes("<!DOCTYPE html>")) throw new Error("Sənədə giriş bağlıdır");
-    csvCache[link] = text; return text;
+    const response = await fetch(fetchUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("Server xətası " + response.status);
+    const text = await response.text();
+    if (text.includes("<html") || text.includes("<!DOCTYPE html>")) throw new Error("Sənədə giriş bağlıdır");
+    csvCache[link] = text;
+    scheduleCsvCachePersist();
+    return text;
   } catch (err) {
     return new Promise((resolve, reject) => {
-      if (!chrome || !chrome.runtime || !chrome.runtime.sendMessage) return reject(new Error("Cədvəl oxunamadı: " + err.message));
-      chrome.runtime.sendMessage({ action: 'fetchCsv', url: link }, (response) => {
-        if (chrome.runtime.lastError) return reject(new Error("Bağlantı xətası (" + chrome.runtime.lastError.message + ")"));
+      if (!chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
+        if (csvCache[link]) return resolve(csvCache[link]);
+        return reject(new Error("Cədvəl oxunamadı: " + err.message));
+      }
+      chrome.runtime.sendMessage({ action: 'fetchCsv', url: fetchUrl }, (response) => {
+        if (chrome.runtime.lastError) {
+          if (csvCache[link]) return resolve(csvCache[link]);
+          return reject(new Error("Bağlantı xətası (" + chrome.runtime.lastError.message + ")"));
+        }
         if (response && response.success) {
-          const text = response.data; if (text.includes("<html") || text.includes("<!DOCTYPE html>")) return reject(new Error("Sənədə giriş bağlıdır"));
-          csvCache[link] = text; resolve(text);
-        } else reject(new Error("Cədvəl tapılmadı."));
+          const text = response.data;
+          if (text.includes("<html") || text.includes("<!DOCTYPE html>")) {
+            if (csvCache[link]) return resolve(csvCache[link]);
+            return reject(new Error("Sənədə giriş bağlıdır"));
+          }
+          csvCache[link] = text;
+          scheduleCsvCachePersist();
+          resolve(text);
+        } else {
+          if (csvCache[link]) return resolve(csvCache[link]);
+          reject(new Error("Cədvəl tapılmadı."));
+        }
       });
     });
   }
 }
 
-async function arxaPlandaYavasYukle() {
-  const butunLinkler = new Set(); Object.values(promoBaza).forEach(h => { if (h.link) butunLinkler.add(h.link); });
-  butunLinkler.add(nolik7Link); butunLinkler.add(nolik14Link); butunLinkler.add(nolikSeniorLink); butunLinkler.add(noAnswer2ksLink); butunLinkler.add(SCHEDULE_CSV_URL); butunLinkler.add(WHATSNEW_CSV_URL); butunLinkler.add(RATING_CSV_URL);
-  for (const link of butunLinkler) { if (!csvCache[link]) { try { await fetchCsv(link); await new Promise(r => setTimeout(r, 800)); } catch (e) {} } }
+async function preloadAllSheetsInBackground(forceNetwork = false) {
+  const links = getAllSheetLinks();
+  await Promise.allSettled(links.map(link => fetchCsv(link, forceNetwork).catch(() => null)));
 }
-setTimeout(arxaPlandaYavasYukle, 2000);
 
-// Hər 1 dəqiqədən bir (60 saniyə) bütün Google Sheets məlumatlarını arxa planda avtomatik yenilə
+// Hər 1 dəqiqədən bir (60 saniyə) bütün Google Sheets məlumatlarını köhnə keşi silmədən yenilə
 async function autoSyncAllSheets() {
   if (!isActivated) return;
-  for (const k in csvCache) delete csvCache[k];
-  scheduleState.loaded = false;
+  await preloadAllSheetsInBackground(true);
   try { await checkWhatsNewBadge(); } catch (e) {}
-  try { await ensureScheduleLoaded(); } catch (e) {}
+  try {
+    if (csvCache[SCHEDULE_CSV_URL]) {
+      parseScheduleCsv(csvCache[SCHEDULE_CSV_URL]);
+      if (document.getElementById("schedule-ui")?.style.display === "block") renderScheduleView();
+    }
+  } catch (e) {}
   try { await refreshTopRatingPill(); } catch (e) {}
   if (document.getElementById("rating-ui")?.style.display === "block") {
     try { await fetchRatingSheetData(); renderRatingView(); } catch (e) {}
   }
   if (document.getElementById("info-ui")?.style.display === "block") {
     try { await loadInfoListSilent(); } catch (e) {}
-  }
-  if (document.getElementById("schedule-ui")?.style.display === "block" && scheduleState.loaded) {
-    renderScheduleView();
   }
 }
 setInterval(autoSyncAllSheets, 60000);
@@ -1541,9 +1712,17 @@ function parseScheduleCsv(csvText) {
     managers.push({ name: displayName, realName, nickname, team, rowIdx: r, shifts });
   }
 
+  const prevSelectedMgr = scheduleState.selectedMgrName;
+  const prevSelectedTeam = scheduleState.selectedTeam;
   scheduleState.days = days;
   scheduleState.managers = managers;
   scheduleState.loaded = true;
+
+  if (prevSelectedMgr && managers.some(m => m.name === prevSelectedMgr)) {
+    scheduleState.selectedTeam = prevSelectedTeam;
+    scheduleState.selectedMgrName = prevSelectedMgr;
+    return;
+  }
 
   let foundMgr = managers[0] || null;
   const myNorm = normName(managerName);
@@ -1735,12 +1914,10 @@ function renderScheduleView() {
   }
 }
 
-async function ensureScheduleLoaded() {
-  if (scheduleState.loaded) return true;
+async function ensureScheduleLoaded(forceRefresh = false) {
+  if (!forceRefresh && scheduleState.loaded) return true;
   try {
-    const freshUrl = `${SCHEDULE_CSV_URL}&_t=${Date.now()}`;
-    const csv = await fetchCsv(freshUrl);
-    delete csvCache[freshUrl];
+    const csv = await fetchCsv(SCHEDULE_CSV_URL, forceRefresh);
     parseScheduleCsv(csv);
     return true;
   } catch (e) {
@@ -1755,18 +1932,13 @@ async function openScheduleUI(forceRefresh = false) {
   const bodyEl = document.getElementById("sched-body");
   if (errEl) errEl.style.display = "none";
 
-  if (forceRefresh) {
-    delete csvCache[SCHEDULE_CSV_URL];
-    scheduleState.loaded = false;
-  }
-
-  if (!scheduleState.loaded) {
-    if (bodyEl) bodyEl.style.display = "none";
-    if (loadEl) loadEl.style.display = "block";
+  if (!scheduleState.loaded || forceRefresh) {
+    if (!scheduleState.loaded) {
+      if (bodyEl) bodyEl.style.display = "none";
+      if (loadEl) loadEl.style.display = "block";
+    }
     try {
-      const freshUrl = `${SCHEDULE_CSV_URL}&_t=${Date.now()}`;
-      const csv = await fetchCsv(freshUrl);
-      delete csvCache[freshUrl];
+      const csv = await fetchCsv(SCHEDULE_CSV_URL, forceRefresh);
       parseScheduleCsv(csv);
       if (loadEl) loadEl.style.display = "none";
       renderScheduleView();
@@ -1879,10 +2051,8 @@ async function recordPromoCopyForRating() {
   } catch (e) {}
 }
 
-async function fetchRatingSheetData() {
-  const freshUrl = `${RATING_CSV_URL}&_t=${Date.now()}`;
-  const csv = await fetchCsv(freshUrl);
-  delete csvCache[freshUrl];
+async function fetchRatingSheetData(forceNetwork = false) {
+  const csv = await fetchCsv(RATING_CSV_URL, forceNetwork);
   const matrix = parseCsvMatrix(csv);
   const todayStr = getTodayDateDDMMYYYY();
   const recordText = (matrix && matrix[1] && matrix[1][5]) ? String(matrix[1][5]).trim() : "";
@@ -1914,8 +2084,8 @@ async function refreshTopRatingPill() {
   const pill = document.getElementById("top-rank-pill");
   if (!pill || !managerName) return;
   try {
-    await ensureScheduleLoaded();
-    const data = await fetchRatingSheetData();
+    await ensureScheduleLoaded(false);
+    const data = await fetchRatingSheetData(false);
     const myShift = getTodayShiftForUserName(managerName);
     const sameShiftRows = data.rows.filter(r => r.shift === myShift);
     const myIdx = sameShiftRows.findIndex(r => normName(r.name) === normName(managerName));
@@ -1988,11 +2158,12 @@ function renderRatingView() {
 async function openRatingUI(forceRefresh = false) {
   showScreen("rating-ui");
   const listBox = document.getElementById("rating-list-box");
-  if (listBox) listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Reyting yüklənir...</div>`;
-  if (forceRefresh) { delete csvCache[SCHEDULE_CSV_URL]; scheduleState.loaded = false; }
+  if (!csvCache[RATING_CSV_URL] && listBox) {
+    listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Reyting yüklənir...</div>`;
+  }
   try {
-    await ensureScheduleLoaded();
-    await fetchRatingSheetData();
+    await ensureScheduleLoaded(forceRefresh);
+    await fetchRatingSheetData(forceRefresh);
     ratingState.selectedShift = "AUTO";
     renderRatingView();
     refreshTopRatingPill();
@@ -2011,11 +2182,9 @@ if (btnCloseRating) btnCloseRating.addEventListener("click", () => showScreen("m
 // ============================================================
 // 📚 MƏLUMAT & LİNKLƏR MODULU (Update Sheet I5:J100)
 // ============================================================
-async function loadInfoListSilent() {
+async function loadInfoListSilent(forceNetwork = false) {
   const listBox = document.getElementById("info-list-box");
-  const freshUrl = `${WHATSNEW_CSV_URL}&_t=${Date.now()}`;
-  const csv = await fetchCsv(freshUrl);
-  delete csvCache[freshUrl];
+  const csv = await fetchCsv(WHATSNEW_CSV_URL, forceNetwork);
   const matrix = parseCsvMatrix(csv);
   const items = [];
   for (let r = 4; r < Math.min(100, matrix.length); r++) {
@@ -2046,9 +2215,11 @@ async function openInfoUI(forceRefresh = false) {
   const listBox = document.getElementById("info-list-box");
   const msgEl = document.getElementById("info-status-msg");
   if (msgEl && !forceRefresh) msgEl.textContent = "";
-  if (listBox) listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Məlumatlar yüklənir...</div>`;
+  if (!csvCache[WHATSNEW_CSV_URL] && listBox) {
+    listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Məlumatlar yüklənir...</div>`;
+  }
   try {
-    await loadInfoListSilent();
+    await loadInfoListSilent(forceRefresh);
   } catch (err) {
     if (listBox) listBox.innerHTML = `<div class="info-box" style="color:var(--btn-danger);">❌ Yüklənmədi: ${escapeHtml(err.message)}</div>`;
   }
@@ -2088,7 +2259,7 @@ if (btnAddInfo) {
       if (titleInp) titleInp.value = "";
       if (linkInp) linkInp.value = "";
       if (msgEl) { msgEl.style.color = "var(--success-green)"; msgEl.textContent = "✅ Əlavə edildi! (Google keşi yeniləndikcə görünəcək)"; }
-      setTimeout(() => loadInfoListSilent(), 1200);
+      setTimeout(() => loadInfoListSilent(true), 1200);
     } catch (err) {
       if (msgEl) { msgEl.style.color = "var(--btn-danger)"; msgEl.textContent = "❌ Xəta: " + err.message; }
     } finally {
@@ -2694,7 +2865,7 @@ function renderUI() {
   const current = stepHistory[stepHistory.length - 1];
   if (current === "step1") { secim.ks = ""; secim.actionType = "Aktivləşdirmə"; secim.etiraz = []; secim.bolme = ""; secim.muddet = ""; secim.nolikCat = ""; syncEtirazActiveStates(); }
   if (current === "step-action") { secim.etiraz = []; secim.bolme = ""; secim.muddet = ""; secim.nolikCat = ""; syncEtirazActiveStates(); if (btn2ksNoAnswer) btn2ksNoAnswer.style.display = (secim.ks === "2ks") ? "block" : "none"; }
-  if (current === "step-etiraz") { secim.bolme = ""; secim.muddet = ""; secim.nolikCat = ""; syncEtirazActiveStates(); }
+  if (current === "step-etiraz") { secim.bolme = ""; secim.muddet = ""; secim.nolikCat = ""; renderEtirazListesi(); }
   if (current === "step2" || current === "step-nolik-cat" || current === "step-nolik") { secim.muddet = ""; }
 
   if (current === "step-nolik-cat") {
@@ -2772,9 +2943,8 @@ document.getElementById("btn-custom-etiraz-davam").addEventListener("click", () 
   if (editingEtirazIndex >= 0 && editingEtirazIndex < etirazList.length) {
     const oldVal = etirazList[editingEtirazIndex];
     etirazList[editingEtirazIndex] = val;
-    if (Array.isArray(secim.etiraz)) {
-      secim.etiraz = secim.etiraz.map(x => x === oldVal ? val : x);
-    }
+    if (etirazUsage[oldVal]) { etirazUsage[val] = etirazUsage[oldVal]; delete etirazUsage[oldVal]; }
+    if (Array.isArray(secim.etiraz)) secim.etiraz = secim.etiraz.map(x => x === oldVal ? val : x);
     editingEtirazIndex = -1;
     saveEtirazList();
     renderEtirazListesi();
@@ -2803,6 +2973,7 @@ if (btnResetDefEtiraz) {
       }, 2500);
     } else {
       etirazList = getDefaultEtirazlar();
+      etirazUsage = {};
       saveEtirazList();
       renderEtirazListesi();
       btnResetDefEtiraz.textContent = "↺ Defoltları qaytar";
@@ -2821,51 +2992,78 @@ document.querySelectorAll(".s2-btn").forEach(btn => {
 
 if (btn2ksNoAnswer) btn2ksNoAnswer.addEventListener("click", () => { secim.actionType = "Aktivləşdirmə"; secim.bolme = "zeng_cavab_vermedi"; goToStep("step-2ks-noanswer-games"); });
 
+async function run2ksNoAnswerCol(colIndex, fallbackGameName) {
+  goToStep("result-box");
+  if (!csvCache[noAnswer2ksLink] && resultBox) resultBox.innerHTML = t('wait');
+  const pageData = await getPageText(), match = (pageData.text || "").match(new RegExp(regexAvg, "i"));
+  if (!match) { if (resultBox) resultBox.innerHTML = "❌ Orta depozit rəqəmi tapılmadı"; saveState(); return; }
+  const avgSum = parseFloat(match[1].replace(/,/g, ""));
+
+  try {
+    const csv = await fetchCsv(noAnswer2ksLink); if (!csv) throw new Error("Cədvəl boşdur");
+    const rows = csv.split(/\r?\n/), headerCols = rows[0] ? parseCsvRow(rows[0]) : [], gameName = headerCols[colIndex] || fallbackGameName;
+    let bestRow = null, minAbove = Infinity, foundAmount = null, highestRow = null, highestVal = -Infinity;
+    for (let i = 1; i <= Math.min(25, rows.length - 1); i++) {
+      if (!rows[i]) continue;
+      const cols = parseCsvRow(rows[i]), rAm = parseFloat(cols[0]); if (isNaN(rAm)) continue;
+      if (rAm > highestVal) { highestVal = rAm; highestRow = cols; }
+      if (rAm > avgSum && (rAm - avgSum) < minAbove) { minAbove = rAm - avgSum; bestRow = cols; foundAmount = rAm; }
+    }
+    if (!bestRow && highestRow) { bestRow = highestRow; foundAmount = highestVal; }
+    if (!bestRow) { if (resultBox) resultBox.innerHTML = t('not_found'); saveState(); return; }
+    const promoPool = splitCellPromos(bestRow[colIndex] || "");
+    const selectedPromo = promoPool.length > 0 ? promoPool[Math.floor(Math.random() * promoPool.length)] : "Tapılmadı";
+    const fsCount = (bestRow[7] || "").trim() || "50";
+    if (resultBox) resultBox.innerHTML = render2ksNoAnswerResultBlock(gameName, selectedPromo, promoPool, foundAmount, fsCount);
+    recordQuickTemplateUsage({
+      key: `2ks_noanswer_${colIndex}`,
+      label: `2KS · ${gameName}`,
+      sub: "Zəngə cavab vermədi",
+      ks: "2ks",
+      bolme: "zeng_cavab_vermedi",
+      actionType: "Aktivləşdirmə",
+      mode: "2ks_noanswer",
+      noAnswerCol: colIndex,
+      noAnswerName: gameName
+    });
+    saveState();
+  } catch (err) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; saveState(); }
+}
+
 document.querySelectorAll(".noanswer-game-btn").forEach(btn => {
   btn.addEventListener("click", async (e) => {
     const colIndex = parseInt(e.currentTarget.getAttribute("data-col"), 10), fallbackGameName = e.currentTarget.innerText.trim();
-    goToStep("result-box"); if (resultBox) resultBox.innerHTML = t('wait');
-    const pageData = await getPageText(), match = (pageData.text || "").match(new RegExp(regexAvg, "i"));
-    if (!match) { if (resultBox) resultBox.innerHTML = "❌ Orta depozit rəqəmi tapılmadı"; saveState(); return; }
-    const avgSum = parseFloat(match[1].replace(/,/g, ""));
-
-    try {
-      const csv = await fetchCsv(noAnswer2ksLink); if (!csv) throw new Error("Cədvəl boşdur");
-      const rows = csv.split(/\r?\n/), headerCols = rows[0] ? parseCsvRow(rows[0]) : [], gameName = headerCols[colIndex] || fallbackGameName;
-      let bestRow = null, minAbove = Infinity, foundAmount = null, highestRow = null, highestVal = -Infinity;
-      for (let i = 1; i <= Math.min(25, rows.length - 1); i++) {
-        if (!rows[i]) continue;
-        const cols = parseCsvRow(rows[i]), rAm = parseFloat(cols[0]); if (isNaN(rAm)) continue;
-        if (rAm > highestVal) { highestVal = rAm; highestRow = cols; }
-        if (rAm > avgSum && (rAm - avgSum) < minAbove) { minAbove = rAm - avgSum; bestRow = cols; foundAmount = rAm; }
-      }
-      if (!bestRow && highestRow) { bestRow = highestRow; foundAmount = highestVal; }
-      if (!bestRow) { if (resultBox) resultBox.innerHTML = t('not_found'); saveState(); return; }
-      const promoPool = splitCellPromos(bestRow[colIndex] || "");
-      const selectedPromo = promoPool.length > 0 ? promoPool[Math.floor(Math.random() * promoPool.length)] : "Tapılmadı";
-      const fsCount = (bestRow[7] || "").trim() || "50";
-      if (resultBox) resultBox.innerHTML = render2ksNoAnswerResultBlock(gameName, selectedPromo, promoPool, foundAmount, fsCount);
-      saveState();
-    } catch (err) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; saveState(); }
+    await run2ksNoAnswerCol(colIndex, fallbackGameName);
   });
 });
 
 async function executeNolikFlow(cat, muddet) {
   secim.nolikCat = cat; secim.muddet = muddet;
   if (cat === "previp") {
-    goToStep("result-box"); if (resultBox) resultBox.innerHTML = t('wait');
+    goToStep("result-box");
+    if (!csvCache[nolikSeniorLink] && resultBox) resultBox.innerHTML = t('wait');
     try {
       const text = await fetchCsv(nolikSeniorLink); if (!text) throw new Error("Məlumat boşdur");
       const rows = text.split(/\r?\n/), promos = [], colIndex = muddet === "7gun" ? 0 : 1;
       for (let i = 0; i <= 4; i++) if (rows[i]) splitCellPromos(parseCsvRow(rows[i])[colIndex]).forEach(p => { if (p.length > 2) promos.push(p); });
       const chosen = promos.length > 0 ? promos[Math.floor(Math.random() * promos.length)] : "Tapılmadı";
       if (resultBox) renderNolikSeniorBlock(muddet, chosen, promos);
+      recordQuickTemplateUsage({
+        key: `nolik_previp_${muddet}_${secim.actionType}`,
+        label: `Nolik PreVIP (${muddet === "14gun" ? "14+" : "7-14"})`,
+        sub: secim.actionType,
+        ks: "nolik",
+        nolikCat: "previp",
+        muddet,
+        actionType: secim.actionType,
+        mode: "nolik_previp"
+      });
       saveState();
     } catch (err) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; saveState(); }
     return;
   }
   if (muddet === "7gun") {
-    goToStep("result-box"); if (resultBox) resultBox.innerHTML = t('wait');
+    if (!csvCache[nolik7Link]) { goToStep("result-box"); if (resultBox) resultBox.innerHTML = t('wait'); }
     try {
       const text = await fetchCsv(nolik7Link); if (!text) throw new Error("Məlumat boşdur");
       const rows = text.split(/\r?\n/);
@@ -2874,8 +3072,39 @@ async function executeNolikFlow(cat, muddet) {
       nolik7Data.game1.promos = []; for (let i = 0; i <= 4; i++) if (rows[i]) splitCellPromos(parseCsvRow(rows[i])[3]).forEach(p => nolik7Data.game1.promos.push(p));
       nolik7Data.game2.promos = []; for (let i = 12; i <= 16; i++) if (rows[i]) splitCellPromos(parseCsvRow(rows[i])[3]).forEach(p => nolik7Data.game2.promos.push(p));
       saveState(); goToStep("step-nolik-games");
-    } catch (err) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; saveState(); }
+    } catch (err) { goToStep("result-box"); if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; saveState(); }
   } else promonuGetir();
+}
+
+async function runNolik7Game(gameKey) {
+  if (!nolik7Data[gameKey] || !nolik7Data[gameKey].promos || nolik7Data[gameKey].promos.length === 0) {
+    try {
+      const text = await fetchCsv(nolik7Link);
+      const rows = text.split(/\r?\n/);
+      nolik7Data.game1.name = (rows[0] ? parseCsvRow(rows[0])[1] : "") || "Oyun 1";
+      nolik7Data.game2.name = (rows[12] ? parseCsvRow(rows[12])[1] : "") || "Oyun 2";
+      nolik7Data.game1.promos = []; for (let i = 0; i <= 4; i++) if (rows[i]) splitCellPromos(parseCsvRow(rows[i])[3]).forEach(p => nolik7Data.game1.promos.push(p));
+      nolik7Data.game2.promos = []; for (let i = 12; i <= 16; i++) if (rows[i]) splitCellPromos(parseCsvRow(rows[i])[3]).forEach(p => nolik7Data.game2.promos.push(p));
+    } catch (e) {}
+  }
+  goToStep("result-box");
+  const game = nolik7Data[gameKey];
+  if (game && game.promos.length > 0 && resultBox) {
+    const chosen = game.promos[Math.floor(Math.random() * game.promos.length)];
+    resultBox.innerHTML = renderResultBlock(game.name, chosen, "nolik", "kazino", "7gun", null, null, game.promos);
+    recordQuickTemplateUsage({
+      key: `nolik_7gun_${gameKey}_${secim.actionType}`,
+      label: `Nolik FS · ${game.name}`,
+      sub: secim.actionType,
+      ks: "nolik",
+      nolikCat: "regular",
+      muddet: "7gun",
+      actionType: secim.actionType,
+      mode: "nolik_7gun_game",
+      gameKey
+    });
+  } else if (resultBox) resultBox.innerHTML = t('not_found');
+  saveState();
 }
 
 document.querySelectorAll(".nolik-cat-btn").forEach(btn => {
@@ -2979,13 +3208,7 @@ function renderNolikSeniorBlock(muddet, promo, promoPool) {
 
 document.querySelectorAll(".game-btn").forEach(btn => {
   btn.addEventListener("click", (e) => {
-    goToStep("result-box");
-    const game = nolik7Data[e.target.id === "btn-game1" ? "game1" : "game2"];
-    if (game.promos.length > 0 && resultBox) {
-      const chosen = game.promos[Math.floor(Math.random() * game.promos.length)];
-      resultBox.innerHTML = renderResultBlock(game.name, chosen, "nolik", "kazino", "7gun", null, null, game.promos);
-    } else if (resultBox) resultBox.innerHTML = t('not_found');
-    saveState();
+    runNolik7Game(e.target.id === "btn-game1" ? "game1" : "game2");
   });
 });
 
@@ -3067,8 +3290,10 @@ function processSheetData(csvText, targetAmount, type, maxSutun, fbSutun) {
 }
 
 async function ikiliKazinoHesabla(ks) {
-  goToStep("result-box"); if (resultBox) resultBox.innerHTML = t('wait');
-  const h90 = promoBaza[`${ks}_kazino_90gun`], hOrt = promoBaza[`${ks}_kazino_ortalama`], pageData = await getPageText(), text = pageData.text || "";
+  goToStep("result-box");
+  const h90 = promoBaza[`${ks}_kazino_90gun`], hOrt = promoBaza[`${ks}_kazino_ortalama`];
+  if ((!csvCache[h90.link] || !csvCache[hOrt.link]) && resultBox) resultBox.innerHTML = t('wait');
+  const pageData = await getPageText(), text = pageData.text || "";
   let htmlOutput = "";
   const m90 = text.match(new RegExp(h90.regexAxtaris, "i")), mOrt = text.match(new RegExp(hOrt.regexAxtaris, "i"));
 
@@ -3080,7 +3305,17 @@ async function ikiliKazinoHesabla(ks) {
     try { const csv = await fetchCsv(hOrt.link), rOrt = processSheetData(csv, parseFloat(mOrt[1].replace(/,/g, '')) * 1.10, hOrt.type, hOrt.maxSutun); htmlOutput += rOrt ? renderResultBlock("Ortalama", rOrt.promo, ks, "kazino", "ortalama", rOrt.foundAmount, null, rOrt.promoPool) : t('not_found'); } catch (e) { htmlOutput += `❌ Xəta: ${e.message}`; }
   } else htmlOutput += "❌ Məlumat tapılmadı";
 
-  if (resultBox) resultBox.innerHTML = htmlOutput; saveState();
+  if (resultBox) resultBox.innerHTML = htmlOutput;
+  recordQuickTemplateUsage({
+    key: `${ks}_kazino_${secim.actionType}`,
+    label: `${ks.toUpperCase()} · Kazino`,
+    sub: secim.actionType,
+    ks,
+    bolme: "kazino",
+    actionType: secim.actionType,
+    mode: "ikili_kazino"
+  });
+  saveState();
 }
 
 async function promonuGetir() {
@@ -3088,8 +3323,25 @@ async function promonuGetir() {
   const acar = [secim.ks, secim.bolme, secim.muddet].filter(Boolean).join("_"), hedef = promoBaza[acar];
   if (!hedef) { if (resultBox) resultBox.innerHTML = "❌ Baza yoxdur."; saveState(); return; }
 
+  const trackStandardQuick = () => {
+    const lbl = secim.ks === "nolik"
+      ? "Nolik Regular (14+)"
+      : `${secim.ks.toUpperCase()} · ${secim.bolme === "idman" ? "İdman" : "Kazino"}`;
+    recordQuickTemplateUsage({
+      key: `${acar}_${secim.actionType}`,
+      label: lbl,
+      sub: secim.actionType,
+      ks: secim.ks,
+      bolme: secim.bolme,
+      muddet: secim.muddet,
+      nolikCat: secim.nolikCat,
+      actionType: secim.actionType,
+      mode: "standard"
+    });
+  };
+
   if (hedef.type === "sade_random") {
-    if (resultBox) resultBox.innerHTML = t('wait');
+    if (!csvCache[hedef.link] && resultBox) resultBox.innerHTML = t('wait');
     try {
       const text = await fetchCsv(hedef.link); if (!text) throw new Error("Cədvəldə məlumat yoxdur");
       const rows = text.split(/\r?\n/), vp = [];
@@ -3098,19 +3350,22 @@ async function promonuGetir() {
       const ayar14 = userAyarlar["nolik_14gun"] || defaultAyarlar["nolik_14gun"] || {};
       const lbl = (secim.ks === "nolik" && secim.muddet === "14gun") ? `Regular (14+ gün · ${ayar14.faiz || 110}%)` : t('success');
       if (resultBox) resultBox.innerHTML = renderResultBlock(lbl, randomPromo, secim.ks, secim.bolme, secim.muddet, null, null, vp);
+      trackStandardQuick();
     } catch (e) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${e.message}`; }
     saveState(); return;
   }
 
-  if (resultBox) resultBox.innerHTML = t('wait');
+  if (!csvCache[hedef.link] && resultBox) resultBox.innerHTML = t('wait');
   const pageData = await getPageText(), match = (pageData.text || "").match(new RegExp(hedef.regexAxtaris, "i"));
   if (!match) { if (resultBox) resultBox.innerHTML = "❌ Rəqəm tapılmadı"; saveState(); return; }
 
   try {
     const csv = await fetchCsv(hedef.link); if (!csv) throw new Error("Cədvəldə məlumat yoxdur");
     const res = processSheetData(csv, parseFloat(match[1].replace(/,/g, '')) * 1.10, hedef.type, hedef.promoSutunlarMax || hedef.maxSutun, hedef.fbSutun);
-    if (res && resultBox) resultBox.innerHTML = renderResultBlock(t('success'), res.promo, secim.ks, secim.bolme, secim.muddet, res.foundAmount, res.fbAmount, res.promoPool);
-    else if (resultBox) resultBox.innerHTML = t('not_found');
+    if (res && resultBox) {
+      resultBox.innerHTML = renderResultBlock(t('success'), res.promo, secim.ks, secim.bolme, secim.muddet, res.foundAmount, res.fbAmount, res.promoPool);
+      trackStandardQuick();
+    } else if (resultBox) resultBox.innerHTML = t('not_found');
   } catch (err) { if (resultBox) resultBox.innerHTML = `❌ Xəta: ${err.message}`; }
   saveState();
 }
@@ -3121,10 +3376,8 @@ async function promonuGetir() {
 let cachedWhatsNewText = "";
 let cachedUrgentB2Text = "";
 
-async function fetchWhatsNewSheetData() {
-  const freshUrl = `${WHATSNEW_CSV_URL}&_t=${Date.now()}`;
-  const csv = await fetchCsv(freshUrl);
-  delete csvCache[freshUrl];
+async function fetchWhatsNewSheetData(forceNetwork = false) {
+  const csv = await fetchCsv(WHATSNEW_CSV_URL, forceNetwork);
   const matrix = parseCsvMatrix(csv);
   const a2 = (matrix && matrix[1] && matrix[1][0] !== undefined) ? String(matrix[1][0]).trim() : "";
   const b2 = (matrix && matrix[1] && matrix[1][1] !== undefined) ? String(matrix[1][1]).replace(/\s+/g, " ").trim() : "";
@@ -3154,7 +3407,7 @@ function applyTopNewBannerState(a2Text, b2Text, hasUnreadA2) {
 
 async function checkWhatsNewBadge() {
   try {
-    const { a2, b2 } = await fetchWhatsNewSheetData();
+    const { a2, b2 } = await fetchWhatsNewSheetData(false);
     if (!a2) { applyTopNewBannerState("", b2, false); return; }
     chrome.storage.local.get(["lastSeenWhatsNew"], (d) => {
       const unread = !chrome.runtime.lastError && (!d || d.lastSeenWhatsNew !== a2);
@@ -3168,10 +3421,12 @@ async function openWhatsNewUI(forceRefresh = false) {
   const listEl = document.getElementById("whatsnew-list");
   if (!listEl) return;
 
-  listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
+  if (!csvCache[WHATSNEW_CSV_URL]) {
+    listEl.innerHTML = `<div style="text-align:center; padding:16px 0; color:var(--ticket-ink); font-weight:600;">⏳ Yeniliklər yüklənir...</div>`;
+  }
 
   try {
-    const { a2, b2 } = await fetchWhatsNewSheetData();
+    const { a2, b2 } = await fetchWhatsNewSheetData(forceRefresh);
     if (a2) { try { chrome.storage.local.set({ lastSeenWhatsNew: a2 }); } catch (e) {} }
     applyTopNewBannerState(a2, b2, false);
 
