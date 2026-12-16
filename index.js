@@ -125,6 +125,8 @@ function updateHomeOnlyVisibility() {
   if (headerWrap) headerWrap.style.display = isHome ? "block" : "none";
   if (homeTop) homeTop.style.display = isHome ? "block" : "none";
   if (homeBottom) homeBottom.style.display = isHome ? "block" : "none";
+
+  updateScreensaverRatingHud();
 }
 
 function showScreen(targetId) {
@@ -187,6 +189,8 @@ let customTitles = [], currentSelectedTitle = "";
 let remindersList = [], levelSettings = { senior: [], middle: [] };
 let dailyPerfLog = {};
 let ratingTracker = { date: "", ids: [], timestamps: [] };
+let hideMyRating = false;
+let myRatingSummary = { rankText: "—", count: 0, speed: "0", shift: "" };
 
 const defaultPlanConfig = {
   baseSalary: "",
@@ -261,6 +265,7 @@ try {
     if (changes.folders || changes.activeFolder) nqRenderFolders();
     if (changes.savedDailyPerfLog) { dailyPerfLog = changes.savedDailyPerfLog.newValue || {}; renderDailyPerf(); }
     if (changes.savedQuickTemplatesUsage) { quickTemplatesUsage = changes.savedQuickTemplatesUsage.newValue || {}; renderQuickTemplates(); }
+    if (changes.hideMyRating) { hideMyRating = Boolean(changes.hideMyRating.newValue); updateRatingVisibilityUI(); }
     if (changes.activatedKey && changes.activatedKey.newValue) {
       chrome.storage.local.get(["managerName", "activatedKey", "activatedDeviceId", "extDeviceId"], (d) => {
         if (d.managerName && d.activatedKey && d.activatedDeviceId === d.extDeviceId) {
@@ -428,6 +433,7 @@ try {
     if (data.savedPlanConfig) planConfig = mergePlanConfig(data.savedPlanConfig);
     if (data.savedDailyPerfLog) dailyPerfLog = data.savedDailyPerfLog;
     if (data.savedRatingTracker) ratingTracker = data.savedRatingTracker;
+    if (typeof data.hideMyRating === "boolean") hideMyRating = data.hideMyRating;
     if (data.savedEtirazUsage && typeof data.savedEtirazUsage === "object") etirazUsage = data.savedEtirazUsage;
     if (data.savedQuickTemplatesUsage && typeof data.savedQuickTemplatesUsage === "object") quickTemplatesUsage = data.savedQuickTemplatesUsage;
 
@@ -444,6 +450,7 @@ try {
 
     applyTranslations();
     renderQuickTemplates();
+    updateRatingVisibilityUI();
 
     preloadAllSheetsInBackground(true);
 
@@ -536,6 +543,7 @@ if (smBtn) smBtn.addEventListener("click", async () => {
     document.getElementById("setup-screen").style.display = "none";
     showScreen("main-ui");
     if (stepHistory.length === 1) renderUI();
+    refreshTopRatingPill();
   } else {
     if (errEl) errEl.textContent = "❌ " + ((res && res.msg) ? res.msg : "Şifrə təsdiqlənmədi!");
   }
@@ -545,15 +553,15 @@ const btnClearCacheMain = document.getElementById("btn-clear-cache-main");
 if (btnClearCacheMain) {
   btnClearCacheMain.addEventListener("click", async () => {
     closeRadialMenu();
-    const orig = btnClearCacheMain.innerText;
-    btnClearCacheMain.innerText = "⏳ Yenilənir...";
+    const origHtml = btnClearCacheMain.innerHTML;
+    btnClearCacheMain.innerHTML = `<span class="tb-ico">⏳</span><span>Yenilənir...</span>`;
     await preloadAllSheetsInBackground(true);
     scheduleState.loaded = false;
     await ensureScheduleLoaded(true);
     await checkWhatsNewBadge();
     await refreshTopRatingPill();
-    btnClearCacheMain.innerText = "✅ Yeniləndi";
-    setTimeout(() => { btnClearCacheMain.innerText = orig; }, 1500);
+    btnClearCacheMain.innerHTML = `<span class="tb-ico">✅</span><span>Yeniləndi</span>`;
+    setTimeout(() => { btnClearCacheMain.innerHTML = origHtml; }, 1500);
   });
 }
 
@@ -710,6 +718,7 @@ function renderEtirazListesi() {
   list.innerHTML = "";
   const selectedArr = Array.isArray(secim.etiraz) ? secim.etiraz : [];
 
+  // Ən çox istifadə olunan etirazlar avtomatik yuxarıya qalxır
   const sortedItems = etirazList.map((text, idx) => ({ text, idx, count: etirazUsage[text] || 0 }))
     .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.idx - b.idx));
 
@@ -733,15 +742,15 @@ function renderEtirazListesi() {
     btn.title = text;
     wrap.appendChild(btn);
 
-    const actions = document.createElement("div");
-    actions.className = "etiraz-row-actions";
+    const topCtrl = document.createElement("div");
+    topCtrl.className = "etiraz-top-controls";
 
     if (count > 0) {
       const cntBadge = document.createElement("span");
       cntBadge.className = "etiraz-usage-pill";
       cntBadge.textContent = `×${count}`;
       cntBadge.title = `İstifadə sayı: ${count}`;
-      actions.appendChild(cntBadge);
+      topCtrl.appendChild(cntBadge);
     }
 
     const editBtn = document.createElement("button");
@@ -760,7 +769,7 @@ function renderEtirazListesi() {
       if (box) box.style.display = "block";
       if (inp) inp.focus();
     };
-    actions.appendChild(editBtn);
+    topCtrl.appendChild(editBtn);
 
     const delBtn = document.createElement("button");
     delBtn.type = "button";
@@ -790,20 +799,28 @@ function renderEtirazListesi() {
         renderEtirazListesi();
       }
     };
-    actions.appendChild(delBtn);
+    topCtrl.appendChild(delBtn);
 
-    wrap.appendChild(actions);
+    wrap.appendChild(topCtrl);
     list.appendChild(wrap);
   });
 }
 
-// ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR
+// ============================================================
+// ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR (ETİRAZLARI İLƏ BİRLİKDƏ)
+// ============================================================
 function recordQuickTemplateUsage(tpl) {
   if (!tpl || !tpl.key) return;
-  const existing = quickTemplatesUsage[tpl.key] || { ...tpl, count: 0 };
-  quickTemplatesUsage[tpl.key] = {
+  const curEtiraz = Array.isArray(secim.etiraz) ? [...secim.etiraz].filter(Boolean) : [];
+  const etirazKeyPart = curEtiraz.length > 0 ? curEtiraz.map(s => s.trim().toLowerCase()).sort().join("|") : "no_obj";
+  const fullKey = `${tpl.key}__${etirazKeyPart}`;
+
+  const existing = quickTemplatesUsage[fullKey] || { ...tpl, key: fullKey, etiraz: curEtiraz, count: 0 };
+  quickTemplatesUsage[fullKey] = {
     ...existing,
     ...tpl,
+    key: fullKey,
+    etiraz: curEtiraz,
     count: (existing.count || 0) + 1,
     lastUsed: Date.now()
   };
@@ -828,13 +845,17 @@ function renderQuickTemplates() {
   sec.style.display = "block";
   grid.innerHTML = "";
   list.slice(0, 8).forEach(tpl => {
+    const objArr = Array.isArray(tpl.etiraz) ? tpl.etiraz.filter(Boolean) : [];
+    const objText = objArr.length > 0 ? objArr.join(", ") : "";
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "quick-tpl-btn";
+    btn.title = `${tpl.label} (${tpl.sub || tpl.actionType || ""})${objText ? " • Etiraz: " + objText : ""}`;
     btn.innerHTML = `
       <div class="quick-tpl-info">
         <div class="quick-tpl-title">${escapeHtml(tpl.label)}</div>
         <div class="quick-tpl-sub">${escapeHtml(tpl.sub || tpl.actionType || "")}</div>
+        ${objText ? `<div class="quick-tpl-obj">💬 ${escapeHtml(objText)}</div>` : ""}
       </div>
       <span class="quick-tpl-count">🔥 ${tpl.count}</span>
     `;
@@ -865,10 +886,11 @@ if (btnResetQuickTpl) {
 
 async function runQuickTemplate(tpl) {
   if (!tpl) return;
+  const savedObjs = Array.isArray(tpl.etiraz) ? [...tpl.etiraz] : [];
   secim = {
     ks: tpl.ks || "",
     actionType: tpl.actionType || "Aktivləşdirmə",
-    etiraz: [],
+    etiraz: savedObjs,
     bolme: tpl.bolme || "",
     muddet: tpl.muddet || "",
     nolikCat: tpl.nolikCat || ""
@@ -1525,10 +1547,10 @@ async function autoSyncAllSheets() {
   } catch (e) {}
   try { await refreshTopRatingPill(); } catch (e) {}
   if (document.getElementById("rating-ui")?.style.display === "block") {
-    try { await fetchRatingSheetData(); renderRatingView(); } catch (e) {}
+    try { await fetchRatingSheetData(false); renderRatingView(); } catch (e) {}
   }
   if (document.getElementById("info-ui")?.style.display === "block") {
-    try { await loadInfoListSilent(); } catch (e) {}
+    try { await loadInfoListSilent(false); } catch (e) {}
   }
 }
 setInterval(autoSyncAllSheets, 60000);
@@ -1957,7 +1979,7 @@ const schedDateSel = document.getElementById("sched-date-select");
 if (schedDateSel) schedDateSel.addEventListener("change", (e) => { scheduleState.selectedDateCol = e.target.value; renderScheduleView(); });
 
 // ============================================================
-// 🏆 REYTİNG MODULU
+// 🏆 REYTİNG MODULU + SCREENSAVER HUD + GİZLƏT/GÖSTƏR
 // ============================================================
 let ratingState = { recordText: "", rows: [], selectedShift: "AUTO" };
 
@@ -2007,6 +2029,71 @@ function calculateActiveSpeed(timestamps, count) {
   return `${perHour >= 10 ? Math.round(perHour) : perHour.toFixed(1)} / saat`;
 }
 
+function updateScreensaverRatingHud() {
+  const hud = document.getElementById("screensaver-rating-hud");
+  if (!hud) return;
+
+  const setupVisible = document.getElementById("setup-screen")?.style.display === "block";
+  const shouldEnable = isActivated && !setupVisible && !hideMyRating;
+  hud.classList.toggle("enabled", shouldEnable);
+
+  const rankEl = document.getElementById("ss-rank-val");
+  const countEl = document.getElementById("ss-count-val");
+  const speedEl = document.getElementById("ss-speed-val");
+  const subEl = document.getElementById("ss-sub-info");
+
+  const todayStr = getTodayDateDDMMYYYY();
+  const localCount = (ratingTracker && ratingTracker.date === todayStr && Array.isArray(ratingTracker.ids)) ? ratingTracker.ids.length : 0;
+  const localSpeed = localCount > 0 ? calculateActiveSpeed(ratingTracker.timestamps || [], localCount) : "0 / saat";
+
+  const dispCount = Math.max(myRatingSummary.count || 0, localCount);
+  const rawSpeed = (myRatingSummary.speed && myRatingSummary.speed !== "0" && myRatingSummary.speed !== "0 / saat")
+    ? myRatingSummary.speed
+    : localSpeed;
+  const shortSpeed = String(rawSpeed).replace(/\s*\/\s*saat/i, "").trim() || "0";
+
+  if (rankEl) rankEl.textContent = myRatingSummary.rankText || "—";
+  if (countEl) countEl.textContent = String(dispCount);
+  if (speedEl) speedEl.textContent = `${shortSpeed}/s`;
+  if (subEl) {
+    const shiftTxt = myRatingSummary.shift ? `Smen: ${myRatingSummary.shift}` : "";
+    const parts = [managerName, shiftTxt].filter(Boolean);
+    subEl.textContent = parts.join("  •  ");
+  }
+}
+
+function updateRatingVisibilityUI() {
+  const statusEl = document.getElementById("rating-vis-status-text");
+  const btnEl = document.getElementById("btn-toggle-my-rating");
+  const pill = document.getElementById("top-rank-pill");
+
+  if (statusEl) statusEl.textContent = hideMyRating ? "🙈 Reytinginiz gizlədilib" : "👁️ Reytinginiz görünür";
+  if (btnEl) btnEl.textContent = hideMyRating ? "👁️ Reytingimi göstər" : "🙈 Reytingimi gizlət";
+
+  if (pill) {
+    if (hideMyRating) {
+      pill.style.display = "none";
+    } else if (myRatingSummary.rankText && myRatingSummary.rankText !== "—") {
+      pill.textContent = myRatingSummary.rankText;
+      pill.style.display = "inline-block";
+    }
+  }
+
+  updateScreensaverRatingHud();
+  if (document.getElementById("rating-ui")?.style.display === "block") {
+    renderRatingView();
+  }
+}
+
+const btnToggleMyRating = document.getElementById("btn-toggle-my-rating");
+if (btnToggleMyRating) {
+  btnToggleMyRating.addEventListener("click", () => {
+    hideMyRating = !hideMyRating;
+    try { chrome.storage.local.set({ hideMyRating }); } catch (e) {}
+    updateRatingVisibilityUI();
+  });
+}
+
 async function recordPromoCopyForRating() {
   if (!managerName) return;
   const todayStr = getTodayDateDDMMYYYY();
@@ -2024,6 +2111,9 @@ async function recordPromoCopyForRating() {
 
   const count = ratingTracker.ids.length;
   const speed = calculateActiveSpeed(ratingTracker.timestamps, count);
+  myRatingSummary.count = Math.max(myRatingSummary.count || 0, count);
+  myRatingSummary.speed = speed;
+  updateScreensaverRatingHud();
 
   try {
     await fetch(FEEDBACK_SERVER_URL, {
@@ -2066,7 +2156,7 @@ async function fetchRatingSheetData(forceNetwork = false) {
 
 async function refreshTopRatingPill() {
   const pill = document.getElementById("top-rank-pill");
-  if (!pill || !managerName) return;
+  if (!managerName) return;
   try {
     await ensureScheduleLoaded(false);
     const data = await fetchRatingSheetData(false);
@@ -2074,11 +2164,23 @@ async function refreshTopRatingPill() {
     const sameShiftRows = data.rows.filter(r => r.shift === myShift);
     const myIdx = sameShiftRows.findIndex(r => normName(r.name) === normName(managerName));
     if (myIdx !== -1) {
-      pill.textContent = `#${myIdx + 1}`;
-      pill.style.display = "inline-block";
+      const meRow = sameShiftRows[myIdx];
+      myRatingSummary = {
+        rankText: `#${myIdx + 1}`,
+        count: meRow.count || 0,
+        speed: meRow.speed || "0 / saat",
+        shift: myShift
+      };
+      if (pill) {
+        pill.textContent = myRatingSummary.rankText;
+        pill.style.display = hideMyRating ? "none" : "inline-block";
+      }
     } else {
-      pill.style.display = "none";
+      myRatingSummary.rankText = "—";
+      myRatingSummary.shift = myShift;
+      if (pill) pill.style.display = "none";
     }
+    updateScreensaverRatingHud();
   } catch (e) {}
 }
 
@@ -2125,15 +2227,16 @@ function renderRatingView() {
   listBox.innerHTML = filtered.map((row, idx) => {
     const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
     const isMe = myNorm && normName(row.name) === myNorm;
+    const maskedMe = isMe && hideMyRating;
     return `<div class="rating-row ${isMe ? "me" : ""}">
-      <div class="rating-rank">${medal}</div>
+      <div class="rating-rank">${maskedMe ? "🙈" : medal}</div>
       <div class="rating-name">
         ${escapeHtml(row.name)}
         <div style="font-size:9.5px; color:var(--info-text); font-weight:600;">Smen: ${escapeHtml(row.shift)}</div>
       </div>
       <div class="rating-meta">
-        <div class="rating-count-badge">${row.count} ID</div>
-        <div class="rating-speed-txt">⚡ ${escapeHtml(row.speed)}</div>
+        <div class="rating-count-badge">${maskedMe ? "Gizli" : `${row.count} ID`}</div>
+        <div class="rating-speed-txt">${maskedMe ? "🙈 •••" : `⚡ ${escapeHtml(row.speed)}`}</div>
       </div>
     </div>`;
   }).join("");
@@ -2141,6 +2244,7 @@ function renderRatingView() {
 
 async function openRatingUI(forceRefresh = false) {
   showScreen("rating-ui");
+  updateRatingVisibilityUI();
   const listBox = document.getElementById("rating-list-box");
   if (!csvCache[RATING_CSV_URL] && listBox) {
     listBox.innerHTML = `<div class="info-box" style="text-align:center;">⏳ Reyting yüklənir...</div>`;
@@ -3355,7 +3459,7 @@ async function promonuGetir() {
 }
 
 // ============================================================
-// 🆕 YENİLİKLƏR (NEW) MODULU — A2 (Update) + B2 (Dövr edən elan)
+// 🆕 YENİLİKLƏR (NEW) MODULU — A2 (Update) + B2 (Ən yuxarıda sola sürüşən elan)
 // ============================================================
 let cachedWhatsNewText = "";
 let cachedUrgentB2Text = "";
@@ -3373,19 +3477,20 @@ async function fetchWhatsNewSheetData(forceNetwork = false) {
 function applyTopNewBannerState(a2Text, b2Text, hasUnreadA2) {
   const banner = document.getElementById("top-new-banner");
   const badge = document.getElementById("top-new-badge");
-  const marqueeText = document.getElementById("top-new-marquee-text");
+  const marqueeBar = document.getElementById("urgent-marquee-bar");
+  const m1 = document.getElementById("urgent-marquee-text-1");
+  const m2 = document.getElementById("urgent-marquee-text-2");
 
   const hasB2 = Boolean(b2Text);
-  if (banner) {
-    banner.classList.toggle("has-b2", hasB2);
-    banner.classList.toggle("has-new", Boolean(hasUnreadA2));
+  if (marqueeBar) marqueeBar.classList.toggle("active", hasB2);
+  if (m1 && m2) {
+    const line = hasB2 ? `⚡ ${b2Text}   •   ` : "";
+    m1.textContent = line;
+    m2.textContent = line;
   }
-  if (marqueeText) {
-    marqueeText.textContent = hasB2 ? `⚡ ${b2Text}` : "";
-  }
-  if (badge) {
-    badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
-  }
+
+  if (banner) banner.classList.toggle("has-new", Boolean(hasUnreadA2));
+  if (badge) badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
 }
 
 async function checkWhatsNewBadge() {
