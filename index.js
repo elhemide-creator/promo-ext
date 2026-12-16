@@ -101,10 +101,8 @@ function applyTheme(theme) {
 }
 
 function closeRadialMenu() {
-  const ring = document.getElementById("radial-ring-menu");
-  const btn = document.getElementById("radial-center-btn");
-  if (ring) ring.classList.remove("open");
-  if (btn) btn.classList.remove("open");
+  const tb = document.getElementById("left-tabbar");
+  if (tb) tb.classList.remove("pinned");
 }
 
 function hideAllSubScreens() {
@@ -127,12 +125,6 @@ function updateHomeOnlyVisibility() {
   if (headerWrap) headerWrap.style.display = isHome ? "block" : "none";
   if (homeTop) homeTop.style.display = isHome ? "block" : "none";
   if (homeBottom) homeBottom.style.display = isHome ? "block" : "none";
-
-  const dock = document.getElementById("bottom-radial-dock");
-  if (dock) {
-    dock.style.display = setupVisible ? "none" : "flex";
-    if (setupVisible) closeRadialMenu();
-  }
 }
 
 function showScreen(targetId) {
@@ -229,19 +221,16 @@ const breadcrumb = document.getElementById("breadcrumb"), clientNameInput = docu
 const btnStopAlarm = document.getElementById("btn-stop-alarm"), vipAlert = document.getElementById("vip-alert"), stepsContainer = document.getElementById("steps-container");
 const btn2ksNoAnswer = document.getElementById("btn-2ks-no-answer");
 
-// Alt dairəvi menyu idarəetməsi
-const radialCenterBtn = document.getElementById("radial-center-btn");
-const radialRingMenu = document.getElementById("radial-ring-menu");
-if (radialCenterBtn && radialRingMenu) {
-  radialCenterBtn.addEventListener("click", (e) => {
+// Sol ☰ menyu idarəetməsi
+const tabbarEl = document.getElementById("left-tabbar");
+const tabbarBtn = document.getElementById("btn-tabbar-toggle");
+if (tabbarEl && tabbarBtn) {
+  tabbarBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    const open = !radialRingMenu.classList.contains("open");
-    radialRingMenu.classList.toggle("open", open);
-    radialCenterBtn.classList.toggle("open", open);
+    tabbarEl.classList.toggle("pinned");
   });
   document.addEventListener("click", (e) => {
-    const dock = document.getElementById("bottom-radial-dock");
-    if (dock && !dock.contains(e.target)) closeRadialMenu();
+    if (!tabbarEl.contains(e.target)) tabbarEl.classList.remove("pinned");
   });
 }
 
@@ -403,7 +392,6 @@ try {
     const oldHistKeys = Object.keys(data).filter(k => k.startsWith("hist_") || k === "dbCheckedToday" || k === "savedAutoPilotConfig");
     if (oldHistKeys.length > 0) chrome.storage.local.remove(oldHistKeys);
 
-    // Keşlənmiş CSV-ləri dərhal yaddaşa yüklə (0 ms açılış)
     if (data.savedCsvCache && typeof data.savedCsvCache === "object") {
       Object.assign(csvCache, data.savedCsvCache);
     }
@@ -457,7 +445,6 @@ try {
     applyTranslations();
     renderQuickTemplates();
 
-    // Arxa planda bütün cədvəlləri dərhal paralel yenilə (gözləmə olmadan)
     preloadAllSheetsInBackground(true);
 
     getOrCreateDeviceId().then((deviceId) => {
@@ -723,7 +710,6 @@ function renderEtirazListesi() {
   list.innerHTML = "";
   const selectedArr = Array.isArray(secim.etiraz) ? secim.etiraz : [];
 
-  // Ən çox istifadə olunan etiraz şablonları avtomatik yuxarıda sıralanır
   const sortedItems = etirazList.map((text, idx) => ({ text, idx, count: etirazUsage[text] || 0 }))
     .sort((a, b) => (b.count !== a.count ? b.count - a.count : a.idx - b.idx));
 
@@ -811,9 +797,7 @@ function renderEtirazListesi() {
   });
 }
 
-// ============================================================
-// ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR (AŞAĞIDA YIĞILIR — 1 KLİK)
-// ============================================================
+// ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR
 function recordQuickTemplateUsage(tpl) {
   if (!tpl || !tpl.key) return;
   const existing = quickTemplatesUsage[tpl.key] || { ...tpl, count: 0 };
@@ -3389,20 +3373,19 @@ async function fetchWhatsNewSheetData(forceNetwork = false) {
 function applyTopNewBannerState(a2Text, b2Text, hasUnreadA2) {
   const banner = document.getElementById("top-new-banner");
   const badge = document.getElementById("top-new-badge");
-  const marqueeBar = document.getElementById("urgent-marquee-bar");
-  const m1 = document.getElementById("urgent-marquee-text-1");
-  const m2 = document.getElementById("urgent-marquee-text-2");
+  const marqueeText = document.getElementById("top-new-marquee-text");
 
   const hasB2 = Boolean(b2Text);
-  if (marqueeBar) marqueeBar.classList.toggle("active", hasB2);
-  if (m1 && m2) {
-    const line = hasB2 ? `⚡ ${b2Text}   •   ` : "";
-    m1.textContent = line;
-    m2.textContent = line;
+  if (banner) {
+    banner.classList.toggle("has-b2", hasB2);
+    banner.classList.toggle("has-new", Boolean(hasUnreadA2));
   }
-
-  if (banner) banner.classList.toggle("has-new", Boolean(hasUnreadA2));
-  if (badge) badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
+  if (marqueeText) {
+    marqueeText.textContent = hasB2 ? `⚡ ${b2Text}` : "";
+  }
+  if (badge) {
+    badge.textContent = hasUnreadA2 ? "YENİ!" : "Bax";
+  }
 }
 
 async function checkWhatsNewBadge() {
