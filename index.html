@@ -218,8 +218,8 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   50% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.9), 0 0 28px rgb(var(--accent) / 0.55); }
 }
 @keyframes marqueeLeft {
-  0% { transform: translateX(100%); }
-  100% { transform: translateX(-100%); }
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
 #alarm-banner { display: none; background: var(--btn-danger); color: #fff; padding: 10px 14px; border-radius: var(--r-md); margin-bottom: 10px; animation: pulseRed 1.2s infinite; font-size: 13px; font-weight: 600; align-items: center; justify-content: space-between; text-align: left; }
@@ -264,7 +264,40 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 #main-ui { display: none; animation: fadeIn .2s ease; }
 
 /* =====================================================
-   ÜST SƏTİR: SOLDA AÇILAN TABBAR + 🏆 REYTİNG + SOLA DÖVR EDƏN NEW
+   ⚡ ƏN YUXARIDA SOLA SÜRÜŞƏN XƏBƏRDARLIQ ZOLAĞI (B2)
+   ===================================================== */
+#urgent-marquee-bar {
+  display: none;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(245, 158, 11, 0.22), rgba(239, 68, 68, 0.22));
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  border-radius: 7px;
+  padding: 5px 0;
+  margin-bottom: 7px;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(239, 68, 68, 0.18);
+  backdrop-filter: blur(8px);
+}
+#urgent-marquee-bar.active { display: block; }
+.urgent-marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: marqueeLeft 13s linear infinite;
+}
+#urgent-marquee-bar:hover .urgent-marquee-track { animation-play-state: paused; }
+.urgent-marquee-text {
+  display: inline-block;
+  padding-right: 45px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-color);
+  letter-spacing: 0.02em;
+}
+
+/* =====================================================
+   ÜST SƏTİR: SOLDA AÇILAN TABBAR + 🏆 REYTİNG + 🆕 NEW
    ===================================================== */
 .top-bar-row {
   display: flex;
@@ -355,7 +388,7 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 #btn-open-rating {
   flex-shrink: 0;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 7px;
   border: 1px solid var(--cyber-line);
   background: var(--box-bg);
@@ -365,7 +398,7 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   box-shadow: 0 3px 10px var(--shadow);
   backdrop-filter: blur(8px);
 }
@@ -384,12 +417,12 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   color: var(--on-primary);
 }
 
-/* SOLA DÖVR EDƏN MƏTN İLƏ NEW DÜYMƏSİ */
+/* 🆕 NEW DÜYMƏSİ */
 #top-new-banner {
   flex: 1;
   min-width: 0;
   height: 30px;
-  padding: 0 8px;
+  padding: 0 10px;
   border-radius: 7px;
   border: 1px solid var(--cyber-line);
   background: var(--box-bg);
@@ -399,23 +432,19 @@ select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
-  overflow: hidden;
   box-shadow: 0 3px 10px var(--shadow);
   backdrop-filter: blur(8px);
 }
 #top-new-banner:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); }
-.new-fixed-tag { flex-shrink: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .02em; }
-.new-marquee-viewport { flex: 1; min-width: 0; overflow: hidden; position: relative; height: 20px; display: flex; align-items: center; }
-.new-marquee-track { display: inline-block; white-space: nowrap; font-size: 11px; font-weight: 700; padding-left: 100%; animation: marqueeLeft 11s linear infinite; }
-#top-new-banner:not(.has-b2) .new-marquee-viewport { display: none; }
-#top-new-banner:not(.has-b2) { justify-content: space-between; padding: 0 10px; }
 #top-new-banner .new-badge-pill { flex-shrink: 0; padding: 1px 6px; border-radius: 99px; font-size: 9.5px; font-weight: 800; background: rgba(128, 128, 128, 0.2); color: var(--info-text); }
 #top-new-banner.has-new { border-color: #ef4444; color: #ffffff; background: linear-gradient(120deg, rgba(239, 68, 68, 0.34), rgba(245, 158, 11, 0.28)); animation: newShinePulse 1.4s infinite ease-in-out; }
 #top-new-banner.has-new .new-badge-pill { background: #ef4444; color: #ffffff; box-shadow: 0 0 8px #ef4444; }
 
 /* 🏆 REYTİNG & 📚 MƏLUMAT PƏNCƏRƏLƏRİ */
 #rating-ui, #info-ui { text-align: left; }
+.rating-visibility-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: var(--info-bg); border: 1px solid var(--border-color); border-radius: var(--r-sm); padding: 7px 10px; margin-bottom: 10px; font-size: 11.5px; }
 .rating-record-card { background: var(--promo-bg); border: 1px solid var(--cyber-line); border-radius: var(--r-sm); padding: 9px 10px; margin-bottom: 10px; font-size: 12px; color: var(--ticket-ink); }
 .rating-shift-tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
 .rating-shift-tab { padding: 4px 9px; border-radius: 5px; border: 1px solid var(--border-color); background: var(--info-bg); color: var(--info-text); font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -494,22 +523,113 @@ button.opt-btn:hover, #step-action .opt-btn:hover, #btn-nolik:hover { background
 button.opt-btn:active { transform: translateY(1px); }
 #btn-nolik { border-color: var(--cyber-line); }
 
-/* GENİŞ VƏ RAHAT ETİRAZ SİYAHISI (REDAKTƏ + SİLMƏ + İSTİFADƏ SIRASI) */
-#etiraz-list { display: flex; flex-direction: column; gap: 6px; max-height: 350px; overflow-y: auto; padding-right: 3px; margin-top: 8px; }
-.etiraz-wrapper { position: relative; width: 100%; display: flex; align-items: center; border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border-color); background: var(--info-bg); }
-.etiraz-tick-box { width: 32px; min-height: 36px; flex-shrink: 0; background-color: rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center; cursor: pointer; border-right: 1px solid var(--border-color); user-select: none; }
-.etiraz-tick-box:hover { background-color: rgba(255,255,255,0.06); }
-.etiraz-tick-square { width: 14px; height: 14px; border: 1.5px solid var(--info-text); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--ticket-ink); background: rgba(0, 0, 0, 0.35); pointer-events: none; }
-.etiraz-wrapper .etiraz-btn { flex: 1; text-align: left; border: none; border-radius: 0; padding: 8px 9px; font-size: 12px; font-weight: 600; background: transparent !important; color: var(--text-color) !important; cursor: pointer; line-height: 1.3; }
-.etiraz-wrapper .etiraz-btn:hover { color: var(--ticket-ink) !important; }
-.etiraz-row-actions { display: flex; align-items: center; gap: 3px; padding-right: 5px; flex-shrink: 0; }
-.etiraz-usage-pill { font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: var(--promo-bg); color: var(--ticket-ink); border: 1px solid var(--cyber-line); }
-.edit-etiraz-btn, .del-etiraz-btn { background: rgba(0, 0, 0, 0.35); color: var(--info-text); border: 1px solid var(--border-color); border-radius: 4px; font-weight: 700; cursor: pointer; width: 22px; height: 22px; font-size: 10px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
-.edit-etiraz-btn:hover { border-color: var(--ticket-accent); color: var(--ticket-ink); }
-.del-etiraz-btn:hover { background: var(--btn-danger); border-color: var(--btn-danger); color: #fff; }
-.etiraz-wrapper.active { border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); background: var(--promo-bg); }
+/* =====================================================
+   ETİRAZLAR — ƏVVƏLKİ 2 SÜTUNLU KART DİZAYNI (SIXILMADAN + REDAKTƏ/SİLMƏ + TOP SIRA)
+   ===================================================== */
+#etiraz-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+#etiraz-list > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.etiraz-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: stretch;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background-color: var(--btn-primary);
+}
+.etiraz-tick-box {
+  width: 30px;
+  flex-shrink: 0;
+  background-color: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-right: 1px solid var(--border-color);
+  user-select: none;
+}
+.etiraz-tick-box:hover { background-color: rgba(255, 255, 255, 0.06); }
+.etiraz-tick-square {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--info-text);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ticket-ink);
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+.etiraz-wrapper .etiraz-btn {
+  flex: 1;
+  width: auto;
+  border: none;
+  border-radius: 0;
+  padding: 15px 6px 7px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+  background-color: var(--btn-primary) !important;
+  color: var(--on-primary) !important;
+  cursor: pointer;
+  word-break: break-word;
+}
+.etiraz-wrapper:hover { border-color: var(--ticket-accent); }
+.etiraz-wrapper:hover .etiraz-btn { background-color: var(--btn-primary-hover) !important; }
+.etiraz-wrapper.active { border-color: var(--ticket-accent); box-shadow: 0 0 12px var(--cyber-glow); }
+.etiraz-wrapper.active .etiraz-btn { background-color: var(--btn-primary-hover) !important; color: var(--on-primary) !important; }
 .etiraz-wrapper.active .etiraz-tick-box { background-color: var(--cyber-glow) !important; border-right-color: var(--ticket-accent); }
 .etiraz-wrapper.active .etiraz-tick-square { background: var(--ticket-accent); color: var(--on-primary); border-color: var(--ticket-accent); }
+
+.etiraz-top-controls {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  z-index: 3;
+}
+.etiraz-usage-pill {
+  font-size: 8.5px;
+  font-weight: 800;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--ticket-ink);
+  border: 1px solid var(--cyber-line);
+  line-height: 1.3;
+}
+.edit-etiraz-btn, .del-etiraz-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: rgba(255, 255, 255, 0.8);
+  border: none;
+  border-radius: 3px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 1px 4px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+.edit-etiraz-btn:hover { background: var(--ticket-accent); color: var(--on-primary); }
+.del-etiraz-btn:hover { background: var(--btn-danger); color: #fff; }
 
 #result-box { display: none; font-size: 14px; text-align: left; word-break: break-word; animation: fadeIn .2s ease; }
 .info-box { font-size: 12px; color: var(--info-text); background: var(--info-bg); padding: 9px 10px; border-radius: var(--r-sm); margin: 10px 0; border: 1px solid var(--border-color); line-height: 1.6; text-align: center; }
@@ -555,14 +675,15 @@ button.opt-btn:active { transform: translateY(1px); }
 
 #vip-alert { display: none; background: rgba(201, 74, 66, 0.2); border: 1px solid var(--btn-danger); color: #ffb4ae; padding: 14px; border-radius: var(--r-md); margin-bottom: 12px; font-weight: 600; text-align: center; animation: fadeIn .2s ease; }
 
-/* ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR */
+/* ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR (ETİRAZLARI İLƏ BİRLİKDƏ) */
 #quick-templates-section { margin-top: 12px; padding: 13px 14px; text-align: left; display: none; }
 .quick-tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 .quick-tpl-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border-radius: var(--r-sm); border: 1px solid var(--border-color); background: var(--info-bg); color: var(--text-color); cursor: pointer; text-align: left; }
 .quick-tpl-btn:hover { border-color: var(--ticket-accent); background: var(--promo-bg); box-shadow: 0 0 10px var(--cyber-glow); }
 .quick-tpl-info { min-width: 0; flex: 1; }
-.quick-tpl-title { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.quick-tpl-sub { font-size: 9.5px; color: var(--info-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-tpl-title { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-tpl-sub { font-size: 9.5px; color: var(--info-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.quick-tpl-obj { font-size: 9px; color: var(--hist-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; font-weight: 600; }
 .quick-tpl-count { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 99px; background: var(--promo-bg); color: var(--ticket-ink); border: 1px solid var(--cyber-line); white-space: nowrap; }
 
 /* PLAN */
@@ -673,7 +794,9 @@ body:not([data-theme="day"]) .shift-sick { color: #fca5a5; }
 .perf-val.accent { color: var(--ticket-ink); text-shadow: 0 0 10px var(--cyber-glow); }
 .perf-lbl { font-size: 9.5px; color: var(--info-text); margin-top: 4px; line-height: 1.25; }
 
-/* SCREENSAVER (5 saniyə maus kənarda qaldıqda) */
+/* =====================================================
+   🌌 SCREENSAVER (5 SANİYƏ MAUS KƏNARDA QALDIQDA) + REYTİNQ HUD
+   ===================================================== */
 #setup-screen, #settings-ui, #plan-ui, #notes-ui, #schedule-ui, #whatsnew-ui, #feedback-ui, #rating-ui, #info-ui, #main-ui, .top-bar-row {
   transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
 }
@@ -691,6 +814,67 @@ body:not(:hover):not(:focus-within) .top-bar-row {
   transform: scale(0.985);
   pointer-events: none;
   transition: opacity 0.6s ease 5s, transform 0.6s ease 5s;
+}
+
+#screensaver-rating-hud {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.96);
+  z-index: 40;
+  width: calc(100% - 36px);
+  max-width: 310px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  background: var(--box-bg);
+  border: 1px solid var(--cyber-line);
+  box-shadow: 0 12px 34px var(--shadow), 0 0 24px var(--cyber-glow);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease 0s, transform 0.25s ease 0s;
+}
+body:not(:hover):not(:focus-within) #screensaver-rating-hud.enabled {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  transition: opacity 0.6s ease 5s, transform 0.6s ease 5s;
+}
+.ss-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ticket-ink);
+  margin-bottom: 10px;
+}
+.ss-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ss-box {
+  background: var(--info-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--r-sm);
+  padding: 8px 4px;
+}
+.ss-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ticket-ink);
+  text-shadow: 0 0 10px var(--cyber-glow);
+}
+.ss-lbl {
+  font-size: 9.5px;
+  color: var(--info-text);
+  margin-top: 3px;
+}
+.ss-sub {
+  font-size: 10.5px;
+  color: var(--info-text);
+  margin-top: 9px;
 }
 </style>
 </head>
@@ -771,6 +955,26 @@ body:not(:hover):not(:focus-within) .top-bar-row {
     <span class="ny-snow flake" style="left:82%; animation-duration:10.8s; animation-delay:-1.7s;">❄</span>
     <span class="ny-snow" style="left:92%; animation-duration:7.9s; animation-delay:-0.8s;"></span>
   </div>
+</div>
+
+<!-- 🌌 SCREENSAVER REYTİNQ GÖSTƏRİCİSİ (YALNIZ SCREENSAVER REJİMİNDƏ GÖRÜNÜR) -->
+<div id="screensaver-rating-hud" aria-hidden="true">
+  <div class="ss-title">🏆 Gündəlik Reyting</div>
+  <div class="ss-grid">
+    <div class="ss-box">
+      <div id="ss-rank-val" class="ss-val">—</div>
+      <div class="ss-lbl">Smen Yeri</div>
+    </div>
+    <div class="ss-box">
+      <div id="ss-count-val" class="ss-val">0</div>
+      <div class="ss-lbl">Baxılan ID</div>
+    </div>
+    <div class="ss-box">
+      <div id="ss-speed-val" class="ss-val">0</div>
+      <div class="ss-lbl">Saatlıq Sürət</div>
+    </div>
+  </div>
+  <div id="ss-sub-info" class="ss-sub"></div>
 </div>
 
 <!-- BİRDƏFƏLİK ŞİFRƏ + AD QEYDİYYATI EKRANI -->
@@ -923,6 +1127,13 @@ body:not(:hover):not(:focus-within) .top-bar-row {
       <button type="button" id="close-rating-btn" class="small-icon-btn" style="border-color:var(--btn-danger); color:#ff8a80; font-size:11px; padding:4px 8px; margin-left:0;">✖</button>
     </div>
   </div>
+
+  <!-- REYTİNQİMİ GÖSTƏR / GİZLƏT -->
+  <div class="rating-visibility-bar">
+    <span id="rating-vis-status-text" style="color:var(--info-text); font-weight:600;">👁️ Reytinginiz görünür</span>
+    <button type="button" id="btn-toggle-my-rating" class="small-icon-btn" style="font-size:11px; padding:4px 9px; margin-left:0;">🙈 Reytingimi gizlət</button>
+  </div>
+
   <div id="rating-record-box" class="rating-record-card" style="display:none;"></div>
   <div id="rating-shift-tabs" class="rating-shift-tabs"></div>
   <div id="rating-list-box"></div>
@@ -1067,8 +1278,16 @@ body:not(:hover):not(:focus-within) .top-bar-row {
 
 <!-- ƏSAS EKRAN -->
 <div id="main-ui">
-  <!-- YALNIZ STEP 1 (ƏSAS EKRAN) ÜÇÜN ÜST PANEL -->
+  <!-- YALNIZ STEP 1 (ƏSAS EKRAN) ÜÇÜN YUXARI HİSSƏ -->
   <div id="home-header-wrap">
+    <!-- ⚡ ƏN YUXARIDA SOLA SÜRÜŞƏN XƏBƏRDARLIQ ZOLAĞI (B2) -->
+    <div id="urgent-marquee-bar">
+      <div class="urgent-marquee-track">
+        <span id="urgent-marquee-text-1" class="urgent-marquee-text"></span>
+        <span id="urgent-marquee-text-2" class="urgent-marquee-text"></span>
+      </div>
+    </div>
+
     <div class="top-bar-row">
       <nav id="left-tabbar" aria-label="Sürətli bölmələr">
         <button type="button" id="btn-tabbar-toggle" class="tabbar-trigger" title="Menyunu aç / bağla">☰</button>
@@ -1086,15 +1305,12 @@ body:not(:hover):not(:focus-within) .top-bar-row {
       </nav>
 
       <button type="button" id="btn-open-rating" title="Gündəlik Reyting">
-        <span>🏆</span>
+        <span>🏆 Reyting</span>
         <span id="top-rank-pill"></span>
       </button>
 
-      <button type="button" id="top-new-banner" title="Son yeniliklər və vacib elanlar">
-        <span class="new-fixed-tag">🆕 NEW</span>
-        <span class="new-marquee-viewport">
-          <span id="top-new-marquee-text" class="new-marquee-track"></span>
-        </span>
+      <button type="button" id="top-new-banner" title="Son yeniliklərə bax">
+        <span>🆕 NEW</span>
         <span id="top-new-badge" class="new-badge-pill">Bax</span>
       </button>
     </div>
@@ -1172,7 +1388,7 @@ body:not(:hover):not(:focus-within) .top-bar-row {
         <b style="font-size:13.5px; letter-spacing:.03em; text-transform:uppercase; color:var(--ticket-ink);" data-i18n="step_obj_title">Etirazı Seçin</b>
         <div>
           <button id="btn-custom-etiraz" class="small-icon-btn" title="Şablon əlavə et">+</button>
-          <button id="btn-skip-etiraz" class="small-icon-btn" title="Etirazsız davam et" style="border-color:var(--ticket-accent); color:var(--on-primary);">➔</button>
+          <button id="btn-skip-etiraz" class="small-icon-btn" title="Davam et" style="border-color:var(--ticket-accent); color:var(--on-primary);">➔</button>
         </div>
       </div>
       <div id="custom-etiraz-box" style="display:none; margin-bottom:10px; text-align:left;">
@@ -1184,7 +1400,7 @@ body:not(:hover):not(:focus-within) .top-bar-row {
         </div>
       </div>
       <div id="etiraz-list"></div>
-      <div style="text-align:right; margin-top:8px;">
+      <div style="text-align:right; margin-top:10px;">
         <span id="reset-default-etirazlar" style="font-size:11px; color:var(--info-text); cursor:pointer; text-decoration:underline;">↺ Defoltları qaytar</span>
       </div>
     </div>
@@ -1256,7 +1472,7 @@ body:not(:hover):not(:focus-within) .top-bar-row {
       </div>
     </div>
 
-    <!-- ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR -->
+    <!-- ⚡ TEZ-TEZ İSTİFADƏ OLUNAN ŞABLONLAR (ETİRAZLARI İLƏ BİRLİKDƏ) -->
     <div id="quick-templates-section">
       <div class="perf-header" style="margin-bottom:4px;">
         <span class="perf-title">⚡ Tez-tez İstifadə Olunanlar</span>
